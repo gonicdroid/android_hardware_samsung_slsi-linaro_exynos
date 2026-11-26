@@ -39,6 +39,7 @@
 #define SENSOR_NAME_GET_FROM_FILE
 #define SENSOR_FW_GET_FROM_FILE
 #define TORCH_FILE_PATH                 "/sys/class/camera/flash/rear_torch_flash"
+#define FRONT_TORCH_FILE_PATH           "/sys/class/camera/flash/front_torch_flash"
 
 /* Fallback sensor names */
 #define MAIN_CAMERA_SENSOR_NAME         SENSOR_NAME_S5K3L2
@@ -172,8 +173,8 @@
 #define NUM_SERVICE_CALLBACK_BUFFER             2
 #define NUM_SERVICE_VIDEO_BUFFER                2
 #define NUM_SERVICE_JPEG_BUFFER                 2
-#define NUM_REQUEST_BLOCK_MIN                   2
-#define NUM_REQUEST_BLOCK_MAX                   4
+#define NUM_REQUEST_BLOCK_MIN                   6
+#define NUM_REQUEST_BLOCK_MAX                   8
 #define PIPE_FLITE_PREPARE_COUNT                3
 #define PIPE_FLITE_FRONT_PREPARE_COUNT          3
 #define PIPE_3AA_PREPARE_COUNT                  3
@@ -207,7 +208,7 @@
 #define TOTAL_FLASH_WATING_COUNT                10
 #define EXYNOS_CAMERA_PREVIEW_FPS_REFERENCE     30
 #define FRAME_SKIP_COUNT_PREVIEW_FRONT          1
-#define SENSOR_CONTROL_DELAY                    2
+#define SENSOR_CONTROL_DELAY                    0
 #define USE_HIGHSPEED_RECORDING                 0
 
 enum REPROCESSING_BAYER_MODE {
@@ -248,7 +249,7 @@ struct addrs {
 #define CAMERA_LCD_SIZE                         LCD_SIZE_1280_720
 #define CAMERA_ISP_ALIGN                        8
 #define CAMERA_MCSC_ALIGN                       8
-#define CAMERA_BCROP_ALIGN                      2
+#define CAMERA_BCROP_ALIGN                      16
 #define CAMERA_MAGIC_ALIGN                      16
 #define DEFAULT_BINNING_RATIO                   1
 #define MAX_VRA_INPUT_WIDTH                     640
@@ -375,7 +376,7 @@ enum pipeline {
 #define INITIAL_SKIP_FRAME                      8
 #define MAX_YUV_STREAM_COUNT                    3
 
-#define HIGH_RESOLUTION_MIN_PIXEL_SIZE          (3264 * 2448)
+#define HIGH_RESOLUTION_MIN_PIXEL_SIZE          (4128 * 3096)
 #define FHD_PIXEL_SIZE                          (1920 * 1080)
 #define YUV_FORMAT_MIN_DURATION                 33333333L
 #define STALL_FORMAT_MIN_DURATION               33333333L
@@ -455,8 +456,8 @@ enum {
 #define VIDEO_GSC_NODE_NUM                      5
 #define REPROCESSING_GSC_NODE_NUM               4
 #define PREVIEW_GSC_NODE_NUM                    4
-#define USE_GSC_FOR_CAPTURE_BACK                false
-#define USE_GSC_FOR_CAPTURE_FRONT               false
+#define USE_GSC_FOR_CAPTURE_BACK                true
+#define USE_GSC_FOR_CAPTURE_FRONT               true
 #define CAMERA_PREVIEW_EXPOSURE_TIME_LIMIT      100000
 
 #include "ExynosCameraCommonDefine.h"

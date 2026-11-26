@@ -23,6 +23,15 @@
 
 namespace android {
 
+static const char *getTorchFilePath(int cameraId)
+{
+#ifdef FRONT_TORCH_FILE_PATH
+    if (cameraId == CAMERA_ID_FRONT)
+        return FRONT_TORCH_FILE_PATH;
+#endif
+    return TORCH_FILE_PATH;
+}
+
 static int HAL3_camera_device_open(const struct hw_module_t* module,
                                     const char *id,
                                     struct hw_device_t** device)
@@ -91,7 +100,7 @@ done:
 
     /* Turn off torch and update torch status */
     if(g_cam_torchEnabled) {
-        fp = fopen(TORCH_FILE_PATH, "w+");
+        fp = fopen(getTorchFilePath(cameraId), "w+");
         if (fp == NULL) {
             ALOGE("ERR(%s[%d]):torch file open fail, ret(%d)", __FUNCTION__, __LINE__, fp);
         } else {
@@ -489,10 +498,11 @@ static int HAL_set_torch_mode(const char* camera_id, bool enabled)
     }
 
     /* Add the sysfs file read (sys/class/camera/flash/rear_flash) then set 0 or 1 */
-    fp = fopen(TORCH_FILE_PATH, "w+");
+    const char *torchPath = getTorchFilePath(cameraId);
+    fp = fopen(torchPath, "w+");
     if (fp == NULL) {
         ALOGE("ERR(%s[%d]):torch file open(%s) fail, ret(%d)",
-            __FUNCTION__, __LINE__, TORCH_FILE_PATH, fp);
+            __FUNCTION__, __LINE__, torchPath, fp);
         return -ENOSYS;
     }
 
@@ -656,7 +666,7 @@ done:
     cam_stateLock[cameraId].unlock();
 
     if(g_cam_torchEnabled) {
-        fp = fopen(TORCH_FILE_PATH, "w+");
+        fp = fopen(getTorchFilePath(cameraId), "w+");
         if (fp == NULL) {
             ALOGE("ERR(%s[%d]):torch file open fail, ret(%d)", __FUNCTION__, __LINE__, fp);
         } else {

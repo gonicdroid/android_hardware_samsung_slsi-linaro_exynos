@@ -882,10 +882,42 @@ status_t ExynosCamera3::initilizeDevice(const camera3_callback_ops *callbackOps)
     return ret;
 }
 
+#ifdef FRONT_TORCH_FILE_PATH
+static bool s_frontTorchActive = false;
+static bool s_frontFlashFiring = false;
+static bool s_frontPrecaptureActive = false;
+static uint32_t s_frontCaptureReqNum = 0;
+
+static void setFrontFlash(bool on)
+{
+    static int s_lastVal = -1;
+    int val = on ? 1 : 0;
+    if (s_lastVal == val)
+        return;
+    s_lastVal = val;
+
+    FILE *fp = fopen(FRONT_TORCH_FILE_PATH, "w+");
+    if (fp != NULL) {
+        fwrite(on ? "1" : "0", sizeof(char), 1, fp);
+        fflush(fp);
+        fclose(fp);
+    }
+}
+#endif
+
 status_t ExynosCamera3::releaseDevice(void)
 {
     status_t ret = NO_ERROR;
     CLOGD("DEBUG(%s[%d])", __FUNCTION__, __LINE__);
+
+#ifdef FRONT_TORCH_FILE_PATH
+    if (m_cameraId == CAMERA_ID_FRONT) {
+        s_frontTorchActive = false;
+        s_frontFlashFiring = false;
+        s_frontPrecaptureActive = false;
+        setFrontFlash(false);
+    }
+#endif
 
     m_setBuffersThread->requestExitAndWait();
     m_framefactoryCreateThread->requestExitAndWait();
@@ -1488,6 +1520,69 @@ status_t ExynosCamera3::processCaptureRequest(camera3_capture_request *request)
 
     /* 7. Calculate the timeout value for processing request based on actual fps setting */
     meta = request->settings;
+#ifdef FRONT_TORCH_FILE_PATH
+    if (m_cameraId == CAMERA_ID_FRONT && request->settings != NULL) {
+        uint8_t flashMode = ANDROID_FLASH_MODE_OFF;
+        uint8_t aeMode = ANDROID_CONTROL_AE_MODE_ON;
+        uint8_t precapture = ANDROID_CONTROL_AE_PRECAPTURE_TRIGGER_IDLE;
+        uint8_t intent = ANDROID_CONTROL_CAPTURE_INTENT_PREVIEW;
+
+        if (meta.exists(ANDROID_FLASH_MODE))
+            flashMode = meta.find(ANDROID_FLASH_MODE).data.u8[0];
+        if (meta.exists(ANDROID_CONTROL_AE_MODE))
+            aeMode = meta.find(ANDROID_CONTROL_AE_MODE).data.u8[0];
+        if (meta.exists(ANDROID_CONTROL_AE_PRECAPTURE_TRIGGER))
+            precapture = meta.find(ANDROID_CONTROL_AE_PRECAPTURE_TRIGGER).data.u8[0];
+        if (meta.exists(ANDROID_CONTROL_CAPTURE_INTENT))
+            intent = meta.find(ANDROID_CONTROL_CAPTURE_INTENT).data.u8[0];
+
+        bool flashAllowed = (aeMode == ANDROID_CONTROL_AE_MODE_ON_ALWAYS_FLASH ||
+                             aeMode == ANDROID_CONTROL_AE_MODE_ON_AUTO_FLASH ||
+                             flashMode == ANDROID_FLASH_MODE_SINGLE);
+
+        if (flashMode == ANDROID_FLASH_MODE_TORCH) {
+            s_frontTorchActive = true;
+            setFrontFlash(true);
+        } else if (s_frontTorchActive && flashMode == ANDROID_FLASH_MODE_OFF) {
+            s_frontTorchActive = false;
+            if (!s_frontFlashFiring)
+                setFrontFlash(false);
+        }
+
+        if (precapture == ANDROID_CONTROL_AE_PRECAPTURE_TRIGGER_START && flashAllowed) {
+            s_frontPrecaptureActive = true;
+            setFrontFlash(true);
+        } else if (precapture == ANDROID_CONTROL_AE_PRECAPTURE_TRIGGER_CANCEL) {
+            s_frontPrecaptureActive = false;
+            if (!s_frontTorchActive) {
+                s_frontFlashFiring = false;
+                setFrontFlash(false);
+            }
+        }
+
+        if (intent == ANDROID_CONTROL_CAPTURE_INTENT_STILL_CAPTURE && (flashAllowed || s_frontFlashFiring || s_frontPrecaptureActive)) {
+            s_frontPrecaptureActive = false;
+            s_frontFlashFiring = true;
+            s_frontCaptureReqNum = request->frame_number;
+            setFrontFlash(true);
+        }
+
+        /* Keep Samsung HAL AE/flash state machine out of pre-flash/AF wait on fixed-focus front cam */
+        ExynosCameraRequest *frontReq = m_requestMgr->getServiceRequest(request->frame_number);
+        if (frontReq != NULL) {
+            struct camera2_shot_ext frontShot;
+            if (frontReq->getServiceShot(&frontShot) == NO_ERROR) {
+                frontShot.shot.ctl.aa.aePrecaptureTrigger = ::AA_AE_PRECAPTURE_TRIGGER_IDLE;
+                if (frontShot.shot.ctl.aa.aeMode == ::AA_AEMODE_ON_ALWAYS_FLASH ||
+                    frontShot.shot.ctl.aa.aeMode == ::AA_AEMODE_ON_AUTO_FLASH) {
+                    frontShot.shot.ctl.aa.aeMode = ::AA_AEMODE_CENTER;
+                }
+                frontShot.shot.ctl.flash.flashMode = ::CAM2_FLASH_MODE_OFF;
+                frontReq->setServiceShot(&frontShot);
+            }
+        }
+    }
+#endif
     if (request->settings != NULL && meta.exists(ANDROID_CONTROL_AE_TARGET_FPS_RANGE)) {
         uint32_t minFps = 0, maxFps = 0;
         entry = meta.find(ANDROID_CONTROL_AE_TARGET_FPS_RANGE);
@@ -2020,7 +2115,10 @@ status_t ExynosCamera3::m_previewframeHandler(ExynosCameraRequest *request, Exyn
             CLOGD2("request(%d) outputBuffer-Index %zu buffer-StreamType(HAL_STREAM_ID_JPEG)", request->getKey(), i);
             captureFlag = true;
             if (m_parameters->isReprocessing() == false) {
-                targetfactory->setRequest(PIPE_3AC, true);
+                if (m_parameters->isUsing3acForIspc() == true)
+                    targetfactory->setRequest(PIPE_3AC, true);
+                else
+                    targetfactory->setRequestSCP(true);
             } else if (needDynamicBayer == true) {
                 if(m_parameters->getUsePureBayerReprocessing() == true)
                     targetfactory->setRequest(PIPE_FLITE, true);
@@ -2139,7 +2237,8 @@ status_t ExynosCamera3::m_previewframeHandler(ExynosCameraRequest *request, Exyn
     }
 
     if (captureFlag == true
-        && m_parameters->isReprocessing() == false) {
+        && m_parameters->isReprocessing() == false
+        && m_parameters->isUsing3acForIspc() == true) {
         m_captureCount++;
         CLOGI2("setFrameCapture(true), frameCount(%d) m_captureCount(%d) isRunningstate(%d)",
                 frameCount, m_captureCount, m_captureThread->isRunning());
@@ -4785,16 +4884,8 @@ status_t ExynosCamera3::m_handleIsChainDone(ExynosCameraFrame *frame)
         pipeId_gsc = PIPE_GSC_PICTURE;
         pipeId_jpeg = PIPE_JPEG;
 #else
-        switch (getCameraId()) {
-            case CAMERA_ID_FRONT:
-                pipeId_src = PIPE_ISP;
-                pipeId_gsc = PIPE_GSC_PICTURE;
-                break;
-            default:
-                CLOGE2("Current picture mode is not yet supported, CameraId(%d), reprocessing(%d)",
-                        getCameraId(), m_parameters->isReprocessing());
-                break;
-        }
+        pipeId_src = PIPE_3AA;
+        pipeId_gsc = PIPE_GSC_PICTURE;
         pipeId_jpeg = PIPE_JPEG;
 #endif
     }
@@ -4806,7 +4897,7 @@ status_t ExynosCamera3::m_handleIsChainDone(ExynosCameraFrame *frame)
         else if (m_parameters->isUsing3acForIspc() == true)
             ret = frame->getDstBuffer(pipeId_src, &srcBuffer, factory->getNodeType(PIPE_3AC));
         else
-            ret = frame->getDstBuffer(pipeId_src, &srcBuffer, factory->getNodeType(PIPE_ISPC));
+            ret = frame->getDstBuffer(pipeId_src, &srcBuffer, factory->getNodeType(PIPE_SCP));
 
         if (ret < 0)
             CLOGE2("getDstBuffer fail, pipeId(%d), ret(%d)", pipeId_src, ret);
@@ -4842,7 +4933,10 @@ status_t ExynosCamera3::m_handleIsChainDone(ExynosCameraFrame *frame)
 #if defined(ENABLE_FULL_FRAME)
         pictureFormat = m_parameters->getHwPreviewFormat();
 #else
-        pictureFormat = m_parameters->getHwPictureFormat();
+        if (m_parameters->isReprocessing() == false && m_parameters->isUsing3acForIspc() == false)
+            pictureFormat = m_parameters->getHwPreviewFormat();
+        else
+            pictureFormat = m_parameters->getHwPictureFormat();
 #endif
 
         srcRect.x = shot_stream->output_crop_region[0];
@@ -4994,22 +5088,39 @@ status_t ExynosCamera3::m_handleScalerDone(ExynosCameraFrame *frame)
     //////////////////////////////////////////////////////////
 
 #if !defined(ENABLE_FULL_FRAME)
-    /* handle src buffer of gsc */
-    ret = m_getBufferManager(pipeId_gsc, &bufferMgr, SRC_BUFFER_DIRECTION);
-    if (ret < 0) {
-        CLOGE2("getBufferManager(DST) fail, pipeId(%d), ret(%d)", pipeId_gsc, ret);
-        return ret;
-    }
+    if (m_parameters->isReprocessing() == false && m_parameters->isUsing3acForIspc() == false) {
+        /* When using PIPE_SCP directly for capture, m_duplicateBufferThreadFunc returns
+         * m_internalScpBufferMgr if there are other output streams (e.g. preview); only return it
+         * here if JPEG was the sole output stream in this request. */
+        if (request->getNumOfOutputBuffer() <= 1) {
+            ret = frame->getSrcBuffer(pipeId_gsc, &buffer);
+            if (ret < 0) {
+                CLOGE2("getSrcBuffer fail, pipeId(%d), ret(%d)", pipeId_gsc, ret);
+            } else if (buffer.index >= 0) {
+                ret = m_putBuffers(m_internalScpBufferMgr, buffer.index);
+                if (ret < 0) {
+                    CLOGE2("m_putBuffers(m_internalScpBufferMgr) fail, ret(%d)", ret);
+                }
+            }
+        }
+    } else {
+        /* handle src buffer of gsc */
+        ret = m_getBufferManager(pipeId_gsc, &bufferMgr, SRC_BUFFER_DIRECTION);
+        if (ret < 0) {
+            CLOGE2("getBufferManager(DST) fail, pipeId(%d), ret(%d)", pipeId_gsc, ret);
+            return ret;
+        }
 
-    ret = frame->getSrcBuffer(pipeId_gsc, &buffer);
-    if (ret < 0) {
-        CLOGE2("getSrcBuffer fail, pipeId(%d), ret(%d)", pipeId_gsc, ret);
-    }
+        ret = frame->getSrcBuffer(pipeId_gsc, &buffer);
+        if (ret < 0) {
+            CLOGE2("getSrcBuffer fail, pipeId(%d), ret(%d)", pipeId_gsc, ret);
+        }
 
-    ret = m_putBuffers(bufferMgr, buffer.index);
-    if (ret < 0) {
-        CLOGE2("m_putBuffers fail, ret(%d)", ret);
-        /* TODO: doing exception handling */
+        ret = m_putBuffers(bufferMgr, buffer.index);
+        if (ret < 0) {
+            CLOGE2("m_putBuffers fail, ret(%d)", ret);
+            /* TODO: doing exception handling */
+        }
     }
 #else
     /*
@@ -6150,8 +6261,10 @@ status_t ExynosCamera3::m_handlePreviewFrame(ExynosCameraFrame *frame, int pipeI
                         if (m_parameters->isUseYuvReprocessing() == false
                             && m_parameters->isUsing3acForIspc() == true)
                             ret = m_sccCaptureSelector->manageFrameHoldListForDynamicBayer(frame);
-                        else
+                        else if (m_parameters->isReprocessing() == true && m_captureSelector != NULL)
                             ret = m_captureSelector->manageFrameHoldList(frame, entity->getPipeId(), false, factory->getNodeType(PIPE_3AC));
+                        else
+                            ret = m_putBuffers(m_fliteBufferMgr, t3acBuffer.index);
 
                         if (ret < 0) {
                             CLOGE2("manageFrameHoldList fail");
@@ -6214,6 +6327,20 @@ status_t ExynosCamera3::m_handlePreviewFrame(ExynosCameraFrame *frame, int pipeI
                 CLOGE2("ERR(%s[%d]):m_handleIsChainDone fail, ret(%d)", ret);
 
             m_captureStreamThread->run(PRIORITY_DEFAULT);
+#else
+            if (m_parameters->isReprocessing() == false
+                && m_parameters->isUsing3acForIspc() == false) {
+                frame->incRef();
+                m_captureProcessLock.lock();
+                m_captureProcessList.push_back(frame);
+                m_captureProcessLock.unlock();
+
+                ret = m_handleIsChainDone(frame);
+                if (ret < 0)
+                    CLOGE2("m_handleIsChainDone fail, ret(%d)", ret);
+
+                m_captureStreamThread->run(PRIORITY_DEFAULT);
+            }
 #endif
         }
 
@@ -7301,6 +7428,14 @@ status_t ExynosCamera3::m_pushResult(uint32_t frameCount, struct camera2_shot_ex
     memcpy(&dst_ext.shot.udm, &src_ext->shot.udm, sizeof(struct camera2_udm));
     dst_ext.shot.dm.request.pipelineDepth = currentPipelineDepth;
 
+#ifdef FRONT_TORCH_FILE_PATH
+    if (m_cameraId == CAMERA_ID_FRONT && s_frontPrecaptureActive) {
+        /* Front camera is fixed-focus with no pre-flash AE; report CONVERGED immediately
+         * so Camera2 apps do not stall for their 5s precapture timeout. */
+        dst_ext.shot.dm.aa.aeState = ::AE_STATE_CONVERGED;
+    }
+#endif
+
     ret = request->setResultShot(&dst_ext);
     if (ret < 0) {
         CLOGE2("setResultShot failed ");
@@ -7308,6 +7443,15 @@ status_t ExynosCamera3::m_pushResult(uint32_t frameCount, struct camera2_shot_ex
     }
 
     ret = m_metadataConverter->updateDynamicMeta(request);
+
+#ifdef FRONT_TORCH_FILE_PATH
+    if (m_cameraId == CAMERA_ID_FRONT && s_frontFlashFiring && !s_frontTorchActive) {
+        if ((uint32_t)request->getKey() >= s_frontCaptureReqNum + 6) {
+            s_frontFlashFiring = false;
+            setFrontFlash(false);
+        }
+    }
+#endif
 
     CLOGV2("result is set (%d)", request->getFrameCount());
     return ret;
@@ -7361,7 +7505,14 @@ status_t ExynosCamera3::m_pushJpegResult(ExynosCameraFrame *frame, int size, Exy
     camera3_jpeg_blob_t jpeg_blob;
     jpeg_blob.jpeg_blob_id = CAMERA3_JPEG_BLOB_ID;
     jpeg_blob.jpeg_size = size;
-    memcpy(buffer->addr[0]+buffer->size[0]-sizeof(camera3_jpeg_blob_t), &jpeg_blob, sizeof(camera3_jpeg_blob_t));
+    uint32_t jpegBufSize = buffer->size[0];
+    if (streamBuffer.buffer != NULL && *streamBuffer.buffer != NULL) {
+        const private_handle_t *ph = private_handle_t::dynamicCast(*streamBuffer.buffer);
+        if (ph != NULL && ph->width > (int)sizeof(camera3_jpeg_blob_t) && ph->width < (int)jpegBufSize) {
+            jpegBufSize = (uint32_t)ph->width;
+        }
+    }
+    memcpy(buffer->addr[0] + jpegBufSize - sizeof(camera3_jpeg_blob_t), &jpeg_blob, sizeof(camera3_jpeg_blob_t));
 
     request = m_requestMgr->getServiceRequest(frame->getFrameCount());
 
@@ -7963,8 +8114,10 @@ status_t ExynosCamera3::m_handleInternalFrame(ExynosCameraFrame *frame)
                         if (m_parameters->isUseYuvReprocessing() == false
                             && m_parameters->isUsing3acForIspc() == true)
                             ret = m_sccCaptureSelector->manageFrameHoldListForDynamicBayer(frame);
-                        else
+                        else if (m_parameters->isReprocessing() == true && m_captureSelector != NULL)
                             ret = m_captureSelector->manageFrameHoldList(frame, entity->getPipeId(), false, factory->getNodeType(PIPE_3AC));
+                        else
+                            ret = m_putBuffers(m_fliteBufferMgr, t3acBuffer.index);
 
                         if (ret < 0) {
                             CLOGE2("manageFrameHoldList fail");

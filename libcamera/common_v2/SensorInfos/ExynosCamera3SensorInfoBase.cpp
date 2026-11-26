@@ -1919,7 +1919,7 @@ ExynosCamera3SensorS5K3L2Base::ExynosCamera3SensorS5K3L2Base() : ExynosCamera3Se
 
     /* Set the max of preview/picture/video lists */
     rearPreviewListMax      = sizeof(S5K3L2_PREVIEW_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
-    rearPictureListMax      = sizeof(S5K3L2_PREVIEW_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+    rearPictureListMax      = sizeof(S5K3L2_PICTURE_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
     hiddenRearPreviewListMax    = sizeof(S5K3L2_HIDDEN_PREVIEW_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
     hiddenRearPictureListMax    = sizeof(S5K3L2_HIDDEN_PICTURE_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
     thumbnailListMax    = sizeof(S5K3L2_THUMBNAIL_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
@@ -1932,7 +1932,7 @@ ExynosCamera3SensorS5K3L2Base::ExynosCamera3SensorS5K3L2Base() : ExynosCamera3Se
 
     /* Set supported preview/picture/video lists */
     rearPreviewList     = S5K3L2_PREVIEW_LIST;
-    rearPictureList     = S5K3L2_PREVIEW_LIST;
+    rearPictureList     = S5K3L2_PICTURE_LIST;
     hiddenRearPreviewList   = S5K3L2_HIDDEN_PREVIEW_LIST;
     hiddenRearPictureList   = S5K3L2_HIDDEN_PICTURE_LIST;
     thumbnailList   = S5K3L2_THUMBNAIL_LIST;
@@ -2110,7 +2110,7 @@ ExynosCamera3SensorS5K3L2Base::ExynosCamera3SensorS5K3L2Base() : ExynosCamera3Se
     sensitivityRange[MAX] = 1600;
     colorFilterArrangement = ANDROID_SENSOR_INFO_COLOR_FILTER_ARRANGEMENT_GRBG;
     exposureTimeRange[MIN] = 14000L;
-    exposureTimeRange[MAX] = 125000000L;
+    exposureTimeRange[MAX] = 500000000L;
     maxFrameDuration = 500000000L;
     sensorPhysicalSize[WIDTH] = 3.20f;
     sensorPhysicalSize[HEIGHT] = 2.40f;
@@ -2903,7 +2903,7 @@ ExynosCamera3SensorS5K5E2Base::ExynosCamera3SensorS5K5E2Base() : ExynosCamera3Se
     sensitivityRange[MAX] = 1600;
     colorFilterArrangement = ANDROID_SENSOR_INFO_COLOR_FILTER_ARRANGEMENT_RGGB;
     exposureTimeRange[MIN] = 14000L;
-    exposureTimeRange[MAX] = 125000000L;
+    exposureTimeRange[MAX] = 500000000L;
     maxFrameDuration = 500000000L; //125000000L;
     sensorPhysicalSize[WIDTH] = 3.20f;
     sensorPhysicalSize[HEIGHT] = 2.40f;
@@ -3004,7 +3004,7 @@ ExynosCamera3SensorS5K5E3Base::ExynosCamera3SensorS5K5E3Base() : ExynosCamera3Se
 
     /* Set the max of preview/picture/video lists */
     frontPreviewListMax      = sizeof(S5K5E3_PREVIEW_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
-    frontPictureListMax      = sizeof(S5K5E3_PREVIEW_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+    frontPictureListMax      = sizeof(S5K5E3_PICTURE_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
     hiddenFrontPreviewListMax    = sizeof(S5K5E3_HIDDEN_PREVIEW_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
     hiddenFrontPictureListMax    = sizeof(S5K5E3_HIDDEN_PICTURE_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
     thumbnailListMax    = sizeof(S5K5E3_THUMBNAIL_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
@@ -3017,7 +3017,7 @@ ExynosCamera3SensorS5K5E3Base::ExynosCamera3SensorS5K5E3Base() : ExynosCamera3Se
 
     /* Set supported preview/picture/video lists */
     frontPreviewList     = S5K5E3_PREVIEW_LIST;
-    frontPictureList     = S5K5E3_PREVIEW_LIST;
+    frontPictureList     = S5K5E3_PICTURE_LIST;
     hiddenFrontPreviewList   = S5K5E3_HIDDEN_PREVIEW_LIST;
     hiddenFrontPictureList   = S5K5E3_HIDDEN_PICTURE_LIST;
     thumbnailList   = S5K5E3_THUMBNAIL_LIST;
@@ -3113,7 +3113,7 @@ ExynosCamera3SensorS5K5E3Base::ExynosCamera3SensorS5K5E3Base() : ExynosCamera3Se
     edgeModesLength = ARRAY_LENGTH(AVAILABLE_EDGE_MODES);
 
     /* Android Flash Static Metadata */
-    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_FALSE;
+    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_TRUE;
     if (flashAvailable == ANDROID_FLASH_INFO_AVAILABLE_TRUE) {
         aeModes = AVAILABLE_AE_MODES_BACK;
         aeModesLength = ARRAY_LENGTH(AVAILABLE_AE_MODES_BACK);
@@ -3186,7 +3186,7 @@ ExynosCamera3SensorS5K5E3Base::ExynosCamera3SensorS5K5E3Base() : ExynosCamera3Se
     sensitivityRange[MAX] = 1600;
     colorFilterArrangement = ANDROID_SENSOR_INFO_COLOR_FILTER_ARRANGEMENT_RGGB;
     exposureTimeRange[MIN] = 14000L;
-    exposureTimeRange[MAX] = 125000000L;
+    exposureTimeRange[MAX] = 500000000L;
     maxFrameDuration = 500000000L; //125000000L;
     sensorPhysicalSize[WIDTH] = 3.20f;
     sensorPhysicalSize[HEIGHT] = 2.40f;
