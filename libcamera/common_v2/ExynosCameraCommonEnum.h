@@ -48,6 +48,9 @@ typedef enum
     SENSOR_NAME_S5K3L8_MASTER       = 25,
     SENSOR_NAME_S5K3L8_SLAVE        = 26,
     SENSOR_NAME_S5K4H8              = 27,
+    SENSOR_NAME_S5K3M3              = 33,
+    SENSOR_NAME_S5K5E9              = 41,
+    SENSOR_NAME_S5K2P6              = 58,
 
     SENSOR_NAME_IMX135              = 101, // 101 ~ 200 Sony sensors
     SENSOR_NAME_IMX134              = 102,
@@ -56,6 +59,7 @@ typedef enum
     SENSOR_NAME_IMX228              = 106,
     SENSOR_NAME_IMX219              = 107,
     SENSOR_NAME_IMX260              = 109,
+    SENSOR_NAME_IMX258              = 110,
 	SENSOR_NAME_IMX386              = 110,
 
     SENSOR_NAME_SR261               = 201, // 201 ~ 300 Other vendor sensors

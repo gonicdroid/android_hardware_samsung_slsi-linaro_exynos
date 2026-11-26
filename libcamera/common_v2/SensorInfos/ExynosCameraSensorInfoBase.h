@@ -735,6 +735,9 @@ public:
 };
 
 /* Helpper functions */
+#ifdef SENSOR_NAME_GET_FROM_FILE
+int getSensorIdFromFile(int camId);
+#endif
 int getSensorId(int camId);
 void getDualCameraId(int *cameraId_0, int *cameraId_1);
 

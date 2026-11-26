@@ -231,5 +231,30 @@ public:
     ExynosCamera3SensorOV5670Base();
 };
 
+struct ExynosCamera3SensorS5K4H5YCBase : public ExynosCamera3SensorInfoBase {
+public:
+    ExynosCamera3SensorS5K4H5YCBase(int cameraId);
+};
+
+struct ExynosCamera3SensorS5K3M3Base : public ExynosCamera3SensorInfoBase {
+public:
+    ExynosCamera3SensorS5K3M3Base(int cameraId);
+};
+
+struct ExynosCamera3SensorIMX258Base : public ExynosCamera3SensorInfoBase {
+public:
+    ExynosCamera3SensorIMX258Base();
+};
+
+struct ExynosCamera3SensorS5K2P6Base : public ExynosCamera3SensorInfoBase {
+public:
+    ExynosCamera3SensorS5K2P6Base(int cameraId);
+};
+
+struct ExynosCamera3SensorS5K5E9Base : public ExynosCamera3SensorInfoBase {
+public:
+    ExynosCamera3SensorS5K5E9Base(int cameraId);
+};
+
 }; /* namespace android */
 #endif

@@ -18,6 +18,7 @@
 /*#define LOG_NDEBUG 0 */
 #define LOG_TAG "ExynosCamera3SensorInfoBase"
 #include <cutils/log.h>
+#include <unistd.h>
 
 #include "ExynosCamera3SensorInfoBase.h"
 
@@ -569,7 +570,12 @@ ExynosCamera3SensorS5K2P2Base::ExynosCamera3SensorS5K2P2Base() : ExynosCamera3Se
     edgeModesLength = ARRAY_LENGTH(AVAILABLE_EDGE_MODES);
 
     /* Android Flash Static Metadata */
-    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_TRUE;
+#ifdef FRONT_TORCH_FILE_PATH
+    flashAvailable = (access(FRONT_TORCH_FILE_PATH, F_OK) == 0) ?
+        ANDROID_FLASH_INFO_AVAILABLE_TRUE : ANDROID_FLASH_INFO_AVAILABLE_FALSE;
+#else
+    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_FALSE;
+#endif
     chargeDuration = 0L;
     colorTemperature = 0;
     maxEnergy = 0;
@@ -1701,7 +1707,12 @@ ExynosCamera3SensorS5K3M2Base::ExynosCamera3SensorS5K3M2Base() : ExynosCamera3Se
     edgeModesLength = ARRAY_LENGTH(AVAILABLE_EDGE_MODES);
 
     /* Android Flash Static Metadata */
-    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_TRUE;
+#ifdef FRONT_TORCH_FILE_PATH
+    flashAvailable = (access(FRONT_TORCH_FILE_PATH, F_OK) == 0) ?
+        ANDROID_FLASH_INFO_AVAILABLE_TRUE : ANDROID_FLASH_INFO_AVAILABLE_FALSE;
+#else
+    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_FALSE;
+#endif
     chargeDuration = 0L;
     colorTemperature = 0;
     maxEnergy = 0;
@@ -2040,7 +2051,12 @@ ExynosCamera3SensorS5K3L2Base::ExynosCamera3SensorS5K3L2Base() : ExynosCamera3Se
     edgeModesLength = ARRAY_LENGTH(AVAILABLE_EDGE_MODES);
 
     /* Android Flash Static Metadata */
-    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_TRUE;
+#ifdef FRONT_TORCH_FILE_PATH
+    flashAvailable = (access(FRONT_TORCH_FILE_PATH, F_OK) == 0) ?
+        ANDROID_FLASH_INFO_AVAILABLE_TRUE : ANDROID_FLASH_INFO_AVAILABLE_FALSE;
+#else
+    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_FALSE;
+#endif
     if (flashAvailable == ANDROID_FLASH_INFO_AVAILABLE_TRUE) {
         aeModes = AVAILABLE_AE_MODES_BACK;
         aeModesLength = ARRAY_LENGTH(AVAILABLE_AE_MODES_BACK);
@@ -3113,7 +3129,12 @@ ExynosCamera3SensorS5K5E3Base::ExynosCamera3SensorS5K5E3Base() : ExynosCamera3Se
     edgeModesLength = ARRAY_LENGTH(AVAILABLE_EDGE_MODES);
 
     /* Android Flash Static Metadata */
-    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_TRUE;
+#ifdef FRONT_TORCH_FILE_PATH
+    flashAvailable = (access(FRONT_TORCH_FILE_PATH, F_OK) == 0) ?
+        ANDROID_FLASH_INFO_AVAILABLE_TRUE : ANDROID_FLASH_INFO_AVAILABLE_FALSE;
+#else
+    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_FALSE;
+#endif
     if (flashAvailable == ANDROID_FLASH_INFO_AVAILABLE_TRUE) {
         aeModes = AVAILABLE_AE_MODES_BACK;
         aeModesLength = ARRAY_LENGTH(AVAILABLE_AE_MODES_BACK);
@@ -3656,7 +3677,12 @@ ExynosCamera3SensorS5K2P8Base::ExynosCamera3SensorS5K2P8Base() : ExynosCamera3Se
     edgeModesLength = ARRAY_LENGTH(AVAILABLE_EDGE_MODES);
 
     /* Android Flash Static Metadata */
-    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_TRUE;
+#ifdef FRONT_TORCH_FILE_PATH
+    flashAvailable = (access(FRONT_TORCH_FILE_PATH, F_OK) == 0) ?
+        ANDROID_FLASH_INFO_AVAILABLE_TRUE : ANDROID_FLASH_INFO_AVAILABLE_FALSE;
+#else
+    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_FALSE;
+#endif
     chargeDuration = 0L;
     colorTemperature = 0;
     maxEnergy = 0;
@@ -4857,10 +4883,20 @@ ExynosCamera3SensorIMX175Base::ExynosCamera3SensorIMX175Base() : ExynosCamera3Se
 #endif
 };
 
+static void copyHal1SensorTables(ExynosCamera3SensorInfoBase *dst, const ExynosSensorInfoBase &src);
+static bool hasFrontFlashSysfs(void);
+static void initHal3CommonDefaults(ExynosCamera3SensorInfoBase *s, bool isBack, bool hasFlash, bool hasAf);
+
 ExynosCamera3SensorIMX219Base::ExynosCamera3SensorIMX219Base() : ExynosCamera3SensorInfoBase()
 {
-
-};
+    ExynosSensorIMX219Base hal1;
+    copyHal1SensorTables(this, hal1);
+    initHal3CommonDefaults(this, false, hasFrontFlashSysfs(), false);
+    fNumber = 1.9f;
+    focalLength = 2.27f;
+    sensorPhysicalSize[WIDTH] = 3.66f;
+    sensorPhysicalSize[HEIGHT] = 2.74f;
+}
 
 #if 0
 ExynosCamera3SensorIMX240Base::ExynosCamera3SensorIMX240Base() : ExynosCamera3SensorInfoBase()
@@ -5118,7 +5154,12 @@ ExynosCamera3SensorIMX240Base::ExynosCamera3SensorIMX240Base() : ExynosCamera3Se
     edgeModesLength = ARRAY_LENGTH(AVAILABLE_EDGE_MODES);
 
     /* Android Flash Static Metadata */
-    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_TRUE;
+#ifdef FRONT_TORCH_FILE_PATH
+    flashAvailable = (access(FRONT_TORCH_FILE_PATH, F_OK) == 0) ?
+        ANDROID_FLASH_INFO_AVAILABLE_TRUE : ANDROID_FLASH_INFO_AVAILABLE_FALSE;
+#else
+    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_FALSE;
+#endif
     chargeDuration = 0L;
     colorTemperature = 0;
     maxEnergy = 0;
@@ -5486,7 +5527,12 @@ ExynosCamera3SensorIMX240_2P2Base::ExynosCamera3SensorIMX240_2P2Base(int sensorI
     edgeModesLength = ARRAY_LENGTH(AVAILABLE_EDGE_MODES);
 
     /* Android Flash Static Metadata */
-    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_TRUE;
+#ifdef FRONT_TORCH_FILE_PATH
+    flashAvailable = (access(FRONT_TORCH_FILE_PATH, F_OK) == 0) ?
+        ANDROID_FLASH_INFO_AVAILABLE_TRUE : ANDROID_FLASH_INFO_AVAILABLE_FALSE;
+#else
+    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_FALSE;
+#endif
     chargeDuration = 0L;
     colorTemperature = 0;
     maxEnergy = 0;
@@ -5923,7 +5969,12 @@ ExynosCamera3SensorIMX260_2L1Base::ExynosCamera3SensorIMX260_2L1Base(int sensorI
     edgeModesLength = ARRAY_LENGTH(AVAILABLE_EDGE_MODES);
 
     /* Android Flash Static Metadata */
-    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_TRUE;
+#ifdef FRONT_TORCH_FILE_PATH
+    flashAvailable = (access(FRONT_TORCH_FILE_PATH, F_OK) == 0) ?
+        ANDROID_FLASH_INFO_AVAILABLE_TRUE : ANDROID_FLASH_INFO_AVAILABLE_FALSE;
+#else
+    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_FALSE;
+#endif
     chargeDuration = 0L;
     colorTemperature = 0;
     maxEnergy = 0;
@@ -6225,5 +6276,746 @@ ExynosCamera3SensorOV5670Base::ExynosCamera3SensorOV5670Base() : ExynosCamera3Se
     frontFPSList       = OV5670_FPS_RANGE_LIST;
     hiddenFrontFPSList   = OV5670_HIDDEN_FPS_RANGE_LIST;
 };
+
+
+/* Shared HAL1->HAL3 table copy and HAL3 defaults for multi-sensor 7870 support */
+static void copyHal1SensorTables(ExynosCamera3SensorInfoBase *dst, const ExynosSensorInfoBase &src)
+{
+    dst->maxPreviewW = src.maxPreviewW;
+    dst->maxPreviewH = src.maxPreviewH;
+    dst->maxPictureW = src.maxPictureW;
+    dst->maxPictureH = src.maxPictureH;
+    dst->maxVideoW = src.maxVideoW;
+    dst->maxVideoH = src.maxVideoH;
+    dst->maxSensorW = src.maxSensorW;
+    dst->maxSensorH = src.maxSensorH;
+    dst->sensorMarginW = src.sensorMarginW;
+    dst->sensorMarginH = src.sensorMarginH;
+    dst->maxThumbnailW = src.maxThumbnailW;
+    dst->maxThumbnailH = src.maxThumbnailH;
+    dst->fNumberNum = src.fNumberNum;
+    dst->fNumberDen = src.fNumberDen;
+    dst->focalLengthNum = src.focalLengthNum;
+    dst->focalLengthDen = src.focalLengthDen;
+    dst->apertureNum = src.apertureNum;
+    dst->apertureDen = src.apertureDen;
+    memcpy(dst->horizontalViewAngle, src.horizontalViewAngle, sizeof(dst->horizontalViewAngle));
+    dst->verticalViewAngle = src.verticalViewAngle;
+    dst->previewSizeLutMax = src.previewSizeLutMax;
+    dst->pictureSizeLutMax = src.pictureSizeLutMax;
+    dst->videoSizeLutMax = src.videoSizeLutMax;
+    dst->previewSizeLut = src.previewSizeLut;
+    dst->pictureSizeLut = src.pictureSizeLut;
+    dst->videoSizeLut = src.videoSizeLut;
+    dst->dualVideoSizeLut = src.dualVideoSizeLut;
+    dst->sizeTableSupport = src.sizeTableSupport;
+    dst->rearPreviewListMax = src.rearPreviewListMax;
+    dst->rearPictureListMax = src.rearPictureListMax;
+    dst->hiddenRearPreviewListMax = src.hiddenRearPreviewListMax;
+    dst->hiddenRearPictureListMax = src.hiddenRearPictureListMax;
+    dst->frontPreviewListMax = src.frontPreviewListMax;
+    dst->frontPictureListMax = src.frontPictureListMax;
+    dst->hiddenFrontPreviewListMax = src.hiddenFrontPreviewListMax;
+    dst->hiddenFrontPictureListMax = src.hiddenFrontPictureListMax;
+    dst->thumbnailListMax = src.thumbnailListMax;
+    dst->rearVideoListMax = src.rearVideoListMax;
+    dst->hiddenRearVideoListMax = src.hiddenRearVideoListMax;
+    dst->frontVideoListMax = src.frontVideoListMax;
+    dst->hiddenFrontVideoListMax = src.hiddenFrontVideoListMax;
+    dst->rearFPSListMax = src.rearFPSListMax;
+    dst->hiddenRearFPSListMax = src.hiddenRearFPSListMax;
+    dst->frontFPSListMax = src.frontFPSListMax;
+    dst->hiddenFrontFPSListMax = src.hiddenFrontFPSListMax;
+    dst->rearPreviewList = src.rearPreviewList;
+    dst->rearPictureList = src.rearPictureList;
+    dst->hiddenRearPreviewList = src.hiddenRearPreviewList;
+    dst->hiddenRearPictureList = src.hiddenRearPictureList;
+    dst->frontPreviewList = src.frontPreviewList;
+    dst->frontPictureList = src.frontPictureList;
+    dst->hiddenFrontPreviewList = src.hiddenFrontPreviewList;
+    dst->hiddenFrontPictureList = src.hiddenFrontPictureList;
+    dst->thumbnailList = src.thumbnailList;
+    dst->rearVideoList = src.rearVideoList;
+    dst->hiddenRearVideoList = src.hiddenRearVideoList;
+    dst->frontVideoList = src.frontVideoList;
+    dst->hiddenFrontVideoList = src.hiddenFrontVideoList;
+    dst->rearFPSList = src.rearFPSList;
+    dst->hiddenRearFPSList = src.hiddenRearFPSList;
+    dst->frontFPSList = src.frontFPSList;
+    dst->hiddenFrontFPSList = src.hiddenFrontFPSList;
+    dst->highResolutionCallbackW = src.highResolutionCallbackW;
+    dst->highResolutionCallbackH = src.highResolutionCallbackH;
+}
+
+static bool hasFrontFlashSysfs(void)
+{
+#ifdef FRONT_TORCH_FILE_PATH
+    return (access(FRONT_TORCH_FILE_PATH, F_OK) == 0);
+#else
+    return false;
+#endif
+}
+
+static void initHal3CommonDefaults(ExynosCamera3SensorInfoBase *s, bool isBack, bool hasFlash, bool hasAf)
+{
+    s->supportedHwLevel = ANDROID_INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED;
+    s->lensFacing = isBack ? ANDROID_LENS_FACING_BACK : ANDROID_LENS_FACING_FRONT;
+    s->capabilities = AVAILABLE_CAPABILITIES_LIMITED;
+    s->requestKeys = AVAILABLE_REQUEST_KEYS_LIMITED;
+    s->resultKeys = AVAILABLE_RESULT_KEYS_LIMITED;
+    s->characteristicsKeys = AVAILABLE_CHARACTERISTICS_KEYS_LIMITED;
+    s->capabilitiesLength = ARRAY_LENGTH(AVAILABLE_CAPABILITIES_LIMITED);
+    s->requestKeysLength = ARRAY_LENGTH(AVAILABLE_REQUEST_KEYS_LIMITED);
+    s->resultKeysLength = ARRAY_LENGTH(AVAILABLE_RESULT_KEYS_LIMITED);
+    s->characteristicsKeysLength = ARRAY_LENGTH(AVAILABLE_CHARACTERISTICS_KEYS_LIMITED);
+
+    s->colorAberrationModes = AVAILABLE_COLOR_CORRECTION_ABERRATION_MODES;
+    s->colorAberrationModesLength = ARRAY_LENGTH(AVAILABLE_COLOR_CORRECTION_ABERRATION_MODES);
+    s->antiBandingModes = AVAILABLE_ANTIBANDING_MODES;
+    s->antiBandingModesLength = ARRAY_LENGTH(AVAILABLE_ANTIBANDING_MODES);
+#if defined(USE_SUBDIVIDED_EV)
+    s->exposureCompensationRange[MIN] = -20;
+    s->exposureCompensationRange[MAX] = 20;
+    s->exposureCompensationStep = 0.1f;
+#else
+    s->exposureCompensationRange[MIN] = -4;
+    s->exposureCompensationRange[MAX] = 4;
+    s->exposureCompensationStep = 0.5f;
+#endif
+    s->effectModes = AVAILABLE_EFFECT_MODES;
+    s->effectModesLength = ARRAY_LENGTH(AVAILABLE_EFFECT_MODES);
+    s->sceneModes = AVAILABLE_SCENE_MODES;
+    s->sceneModesLength = ARRAY_LENGTH(AVAILABLE_SCENE_MODES);
+    s->videoStabilizationModes = AVAILABLE_VIDEO_STABILIZATION_MODES;
+    s->videoStabilizationModesLength = ARRAY_LENGTH(AVAILABLE_VIDEO_STABILIZATION_MODES);
+    s->awbModes = AVAILABLE_AWB_MODES;
+    s->awbModesLength = ARRAY_LENGTH(AVAILABLE_AWB_MODES);
+    s->controlModes = AVAILABLE_CONTROL_MODES;
+    s->controlModesLength = ARRAY_LENGTH(AVAILABLE_CONTROL_MODES);
+    s->max3aRegions[AE] = 1;
+    s->max3aRegions[AWB] = 1;
+    s->max3aRegions[AF] = hasAf ? 1 : 0;
+    s->sceneModeOverrides = SCENE_MODE_OVERRIDES;
+    s->sceneModeOverridesLength = ARRAY_LENGTH(SCENE_MODE_OVERRIDES);
+    s->aeLockAvailable = ANDROID_CONTROL_AE_LOCK_AVAILABLE_TRUE;
+    s->awbLockAvailable = ANDROID_CONTROL_AWB_LOCK_AVAILABLE_TRUE;
+    s->edgeModes = AVAILABLE_EDGE_MODES;
+    s->edgeModesLength = ARRAY_LENGTH(AVAILABLE_EDGE_MODES);
+
+    s->flashAvailable = hasFlash ? ANDROID_FLASH_INFO_AVAILABLE_TRUE : ANDROID_FLASH_INFO_AVAILABLE_FALSE;
+    if (hasFlash) {
+        s->aeModes = AVAILABLE_AE_MODES_BACK;
+        s->aeModesLength = ARRAY_LENGTH(AVAILABLE_AE_MODES_BACK);
+    } else {
+        s->aeModes = AVAILABLE_AE_MODES_FRONT;
+        s->aeModesLength = ARRAY_LENGTH(AVAILABLE_AE_MODES_FRONT);
+    }
+
+    s->hotPixelModes = AVAILABLE_HOT_PIXEL_MODES;
+    s->hotPixelModesLength = ARRAY_LENGTH(AVAILABLE_HOT_PIXEL_MODES);
+    s->lensShadingMapModes = AVAILABLE_LENS_SHADING_MAP_MODES;
+    s->lensShadingMapModesLength = ARRAY_LENGTH(AVAILABLE_LENS_SHADING_MAP_MODES);
+    s->shadingAvailableModes = SHADING_AVAILABLE_MODES;
+    s->shadingAvailableModesLength = ARRAY_LENGTH(SHADING_AVAILABLE_MODES);
+    s->noiseReductionModes = AVAILABLE_NOISE_REDUCTION_MODES;
+    s->noiseReductionModesLength = ARRAY_LENGTH(AVAILABLE_NOISE_REDUCTION_MODES);
+
+    s->minimumFocusDistance = hasAf ? (1.0f / 0.1f) : 0.0f;
+    if (hasAf) {
+        s->afModes = AVAILABLE_AF_MODES_BACK;
+        s->afModesLength = ARRAY_LENGTH(AVAILABLE_AF_MODES_BACK);
+        s->focusDistanceCalibration = ANDROID_LENS_INFO_FOCUS_DISTANCE_CALIBRATION_CALIBRATED;
+    } else {
+        s->afModes = AVAILABLE_AF_MODES_FRONT;
+        s->afModesLength = ARRAY_LENGTH(AVAILABLE_AF_MODES_FRONT);
+        s->focusDistanceCalibration = ANDROID_LENS_INFO_FOCUS_DISTANCE_CALIBRATION_UNCALIBRATED;
+    }
+    s->opticalStabilization = AVAILABLE_OPTICAL_STABILIZATION_BACK;
+    s->opticalStabilizationLength = ARRAY_LENGTH(AVAILABLE_OPTICAL_STABILIZATION_BACK);
+
+    s->maxNumOutputStreams[RAW] = 1;
+    s->maxNumOutputStreams[PROCESSED] = 3;
+    s->maxNumOutputStreams[PROCESSED_STALL] = 1;
+    s->maxNumInputStreams = 0;
+    s->maxPipelineDepth = 7;
+    s->partialResultCount = 1;
+
+    s->zoomSupport = true;
+    s->smoothZoomSupport = false;
+    s->maxZoomLevel = MAX_ZOOM_LEVEL;
+    s->maxZoomRatio = MAX_ZOOM_RATIO;
+    s->stallDurations = AVAILABLE_STALL_DURATIONS;
+    s->stallDurationsLength = ARRAY_LENGTH(AVAILABLE_STALL_DURATIONS);
+    s->croppingType = ANDROID_SCALER_CROPPING_TYPE_FREEFORM;
+
+    s->sensitivityRange[MIN] = 50;
+    s->sensitivityRange[MAX] = 1600;
+    s->exposureTimeRange[MIN] = 14000L;
+    s->exposureTimeRange[MAX] = 500000000L;
+    s->maxFrameDuration = 500000000L;
+    s->whiteLevel = 4000;
+    s->timestampSource = ANDROID_SENSOR_INFO_TIMESTAMP_SOURCE_REALTIME;
+    s->referenceIlluminant1 = ANDROID_SENSOR_REFERENCE_ILLUMINANT1_DAYLIGHT;
+    s->referenceIlluminant2 = ANDROID_SENSOR_REFERENCE_ILLUMINANT1_DAYLIGHT;
+    s->blackLevelPattern[R] = 1000;
+    s->blackLevelPattern[GR] = 1000;
+    s->blackLevelPattern[GB] = 1000;
+    s->blackLevelPattern[B] = 1000;
+    s->maxAnalogSensitivity = 800;
+    s->orientation = isBack ? BACK_ROTATION : FRONT_ROTATION;
+}
+
+static int PREVIEW_SIZE_LUT_IMX258[][11] = { // @ 0x000e42e8
+    { 0, 4144, 2332, 4144, 2332, 4128, 2322, 4128, 2322, 1920, 1080 },
+    { 1, 4144, 3106, 4144, 3106, 4128, 3096, 4128, 3096, 1440, 1080 },
+    { 2, 4144, 3106, 4144, 3106, 3088, 3088, 3088, 3088, 1088, 1088 },
+    { 3, 4144, 3106, 4144, 3106, 4128, 2752, 4128, 2752, 1616, 1080 },
+    { 4, 4144, 3106, 4144, 3106, 3872, 3096, 3872, 3096, 1344, 1080 },
+    { 5, 4144, 3106, 4144, 3106, 4128, 2476, 4128, 2476, 1792, 1080 },
+    { 6, 4144, 3106, 4144, 3106, 3784, 3096, 3784, 3096, 1312, 1080 },
+    { 0, 2072, 1552, 2072, 1552, 2048, 1152, 2048, 1152, 2048, 1152 },
+    { 1, 2072, 1552, 2072, 1552, 2048, 1536, 2048, 1536, 2048, 1536 },
+    { 2, 2072, 1552, 2072, 1552, 1536, 1536, 1536, 1536, 1536, 1536 },
+    { 3, 2072, 1552, 2072, 1552, 1728, 1152, 1728, 1152, 1728, 1152 },
+    { 6, 2072, 1552, 2072, 1552, 1872, 1536, 1872, 1536, 1872, 1536 },
+    { 0, 4144, 2332, 4144, 2332, 4128, 2322, 4128, 2322, 4128, 2322 },
+    { 1, 4144, 3106, 4144, 3106, 4128, 3096, 4128, 3096, 4128, 3096 },
+    { 2, 4144, 3106, 4144, 3106, 3088, 3088, 3088, 3088, 3088, 3088 },
+};
+static int PICTURE_SIZE_LUT_IMX258[][11] = { // @ 0x000e41b4
+    { 0, 4144, 2332, 4144, 2332, 4128, 2322, 4128, 2322, 1920, 1080 },
+    { 1, 4144, 3106, 4144, 3106, 4128, 3096, 4128, 3096, 1440, 1080 },
+    { 2, 4144, 3106, 4144, 3106, 3088, 3088, 3088, 3088, 1088, 1088 },
+    { 3, 4144, 3106, 4144, 3106, 4128, 2752, 4128, 2752, 1616, 1080 },
+    { 4, 4144, 3106, 4144, 3106, 3872, 3096, 3872, 3096, 1344, 1080 },
+    { 5, 4144, 3106, 4144, 3106, 4128, 2476, 4128, 2476, 1792, 1080 },
+    { 6, 4144, 3106, 4144, 3106, 3784, 3096, 3784, 3096, 1312, 1080 },
+    { 0, 4144, 2332, 4144, 2332, 4128, 2322, 4128, 2322, 1920, 1080 },
+    { 1, 4144, 3106, 4144, 3106, 4128, 3096, 4128, 3096, 1440, 1080 },
+    { 2, 4144, 3106, 4144, 3106, 3088, 3088, 3088, 3088, 1088, 1088 },
+    { 3, 4144, 3106, 4144, 3106, 4128, 2752, 4128, 2752, 1616, 1080 },
+    { 4, 4144, 3106, 4144, 3106, 3872, 3096, 3872, 3096, 1344, 1080 },
+    { 5, 4144, 3106, 4144, 3106, 4128, 2476, 4128, 2476, 1792, 1080 },
+    { 6, 4144, 3106, 4144, 3106, 3784, 3096, 3784, 3096, 1312, 1080 },
+    { 0, 2072, 1552, 2072, 1552, 2048, 1152, 2048, 1152, 2048, 1152 },
+};
+static int IMX258_PICTURE_LIST[][3] = { // @ 0x000e4720
+    { 4128, 3096, 1 },
+    { 4128, 2322, 0 },
+    { 3264, 2448, 1 },
+    { 3264, 1836, 0 },
+    { 3088, 3088, 2 },
+    { 2160, 2160, 2 },
+    { 2048, 1536, 1 },
+    { 2048, 1152, 0 },
+    { 1920, 1080, 0 },
+    { 1440, 1080, 1 },
+    { 1280, 720, 0 },
+    { 960, 720, 1 },
+    { 640, 480, 1 },
+};
+static int IMX258_PREVIEW_LIST[][3] = { // @ 0x000e4684
+    { 1920, 1080, 0 },
+    { 1440, 1080, 1 },
+    { 1072, 1072, 2 },
+    { 1280, 720, 0 },
+    { 1056, 704, 3 },
+    { 960, 720, 1 },
+    { 880, 720, 6 },
+    { 720, 720, 2 },
+    { 720, 480, 3 },
+    { 640, 480, 1 },
+    { 352, 288, 6 },
+    { 320, 240, 1 },
+    { 176, 144, 6 },
+    { 4128, 3096, 1 },
+};
+static int IMX258_HIDDEN_PREVIEW_LIST[][3] = { // @ 0x000e47c8
+    { 3840, 2160, 0 },
+    { 1600, 1200, 1 },
+    { 1280, 960, 1 },
+    { 1056, 864, 6 },
+    { 960, 540, 0 },
+    { 800, 600, 1 },
+    { 800, 480, 5 },
+    { 672, 448, 3 },
+    { 640, 360, 0 },
+    { 528, 432, 6 },
+    { 480, 320, 3 },
+    { 480, 270, 0 },
+};
+static int IMX258_HIDDEN_PICTURE_LIST[][3] = { // @ 0x000e4858
+    { 3200, 2400, 1 },
+    { 3072, 1728, 0 },
+    { 2988, 2988, 2 },
+    { 2976, 2976, 2 },
+    { 2592, 1944, 1 },
+    { 2592, 1936, 1 },
+    { 2560, 1920, 1 },
+    { 2448, 2448, 2 },
+    { 2048, 1536, 1 },
+    { 1872, 1536, 6 },
+    { 1728, 1152, 3 },
+    { 1536, 1536, 2 },
+    { 992, 744, 1 },
+    { 992, 558, 0 },
+};
+static int IMX258_THUMBNAIL_LIST[][3] = { // @ 0x000e4900
+    { 512, 384, 1 },
+    { 512, 288, 0 },
+    { 384, 384, 2 },
+    { 320, 240, 1 },
+    { 0, 0, 2 },
+};
+static int IMX258_VIDEO_LIST[][3] = { // @ 0x000e493c
+    { 1920, 1080, 0 },
+    { 1440, 1080, 1 },
+    { 1280, 720, 0 },
+    { 960, 720, 1 },
+    { 800, 450, 0 },
+    { 720, 480, 3 },
+    { 640, 480, 1 },
+    { 480, 320, 3 },
+    { 352, 288, 6 },
+    { 320, 240, 1 },
+    { 176, 144, 6 },
+};
+static int IMX258_HIDDEN_VIDEO_LIST[][3] = { // @ 0x000e49c0
+    { 1072, 1072, 2 },
+};
+static int IMX258_FPS_RANGE_LIST[][2] = { // @ 0x000e49cc
+    { 7000, 7000 },
+    { 15000, 15000 },
+    { 24000, 24000 },
+    { 8000, 30000 },
+    { 10000, 30000 },
+    { 15000, 30000 },
+    { 30000, 30000 },
+};
+static int IMX258_HIDDEN_FPS_RANGE_LIST[][2] = { // @ 0x000e4a04
+    { 10000, 15000 },
+    { 10000, 24000 },
+    { 30000, 60000 },
+    { 60000, 60000 },
+    { 60000, 120000 },
+    { 120000, 120000 },
+};
+
+static int PREVIEW_SIZE_LUT_S5K2P6[][11] = {
+    { 0, 4608, 2624, 4608, 2624, 4608, 2592, 4608, 2592, 1920, 1080 },
+    { 1, 4608, 3456, 4608, 3456, 4608, 3456, 4608, 3456, 1440, 1080 },
+    { 2, 4608, 3456, 4608, 3456, 3456, 3456, 3456, 3456, 1088, 1088 },
+    { 3, 4608, 3456, 4608, 3456, 3264, 2176, 3264, 2176, 1616, 1080 },
+    { 4, 4608, 3456, 4608, 3456, 3060, 2448, 3060, 2448, 1344, 1080 },
+    { 5, 4608, 3456, 4608, 3456, 3264, 1958, 3264, 1958, 1792, 1080 },
+    { 6, 4608, 3456, 4608, 3456, 2992, 2448, 2992, 2448, 1312, 1080 },
+};
+static int PICTURE_SIZE_LUT_S5K2P6[][11] = {
+    { 0, 4608, 2624, 4608, 2624, 4608, 2592, 4608, 2592, 1920, 1080 },
+    { 1, 4608, 3456, 4608, 3456, 4608, 3456, 4608, 3456, 1440, 1080 },
+    { 2, 4608, 3456, 4608, 3456, 3456, 3456, 3456, 3456, 1088, 1088 },
+    { 3, 4608, 3456, 4608, 3456, 3264, 2176, 3264, 2176, 1616, 1080 },
+    { 4, 4608, 3456, 4608, 3456, 3060, 2448, 3060, 2448, 1344, 1080 },
+    { 5, 4608, 3456, 4608, 3456, 3264, 1958, 3264, 1958, 1792, 1080 },
+    { 6, 4608, 3456, 4608, 3456, 2992, 2448, 2992, 2448, 1312, 1080 },
+};
+static int S5K2P6_PREVIEW_LIST[][3] = { // @ 0x000e5f48
+    { 4608, 3456, 1 },
+    { 4608, 2592, 0 },
+    { 3456, 3456, 2 },
+    { 3264, 2448, 1 },
+    { 3264, 1836, 0 },
+    { 2448, 2448, 2 },
+    { 2048, 1152, 0 },
+    { 1920, 1080, 0 },
+    { 1440, 1080, 1 },
+    { 1280, 720, 0 },
+    { 1088, 1088, 2 },
+    { 1072, 1072, 2 },
+    { 1056, 704, 3 },
+    { 1024, 768, 1 },
+    { 960, 720, 1 },
+    { 800, 450, 0 },
+    { 720, 720, 2 },
+    { 720, 480, 3 },
+    { 640, 480, 1 },
+    { 480, 320, 3 },
+    { 352, 288, 6 },
+    { 320, 240, 1 },
+    { 176, 144, 6 },
+};
+static int S5K2P6_HIDDEN_PREVIEW_LIST[][3] = { // @ 0x000e605c
+    { 1920, 1080, 0 },
+    { 1440, 1080, 1 },
+    { 1088, 1088, 2 },
+    { 3840, 2160, 0 },
+    { 3264, 1836, 0 },
+    { 2224, 1080, 8 },
+    { 1600, 1200, 1 },
+    { 1280, 960, 1 },
+    { 1056, 864, 6 },
+    { 960, 960, 2 },
+    { 960, 540, 0 },
+    { 640, 360, 0 },
+    { 528, 432, 6 },
+    { 800, 600, 1 },
+    { 800, 480, 5 },
+    { 672, 448, 3 },
+    { 480, 320, 3 },
+    { 480, 270, 0 },
+};
+static int S5K2P6_HIDDEN_PICTURE_LIST[][3] = { // @ 0x000e6134
+    { 4128, 3096, 1 },
+    { 4128, 2322, 0 },
+    { 4608, 2240, 8 },
+    { 4096, 3072, 1 },
+    { 4096, 2304, 0 },
+    { 3840, 2160, 0 },
+    { 3456, 2592, 1 },
+    { 3200, 2400, 1 },
+    { 3072, 1728, 0 },
+    { 2988, 2988, 2 },
+    { 2592, 2592, 2 },
+    { 2592, 1944, 1 },
+    { 2592, 1936, 1 },
+    { 2560, 1920, 1 },
+    { 2304, 1728, 1 },
+    { 2048, 1536, 1 },
+    { 1280, 960, 1 },
+    { 960, 540, 0 },
+    { 720, 720, 2 },
+    { 352, 288, 6 },
+};
+static int S5K2P6_THUMBNAIL_LIST[][3] = { // @ 0x000e6224
+    { 512, 384, 1 },
+    { 512, 288, 0 },
+    { 384, 384, 2 },
+    { 0, 0, 2 },
+};
+static int S5K2P6_VIDEO_LIST[][3] = { // @ 0x000e6254
+    { 1920, 1080, 0 },
+    { 1440, 1080, 1 },
+    { 1072, 1072, 2 },
+    { 1280, 720, 0 },
+    { 960, 720, 1 },
+    { 800, 450, 0 },
+    { 720, 480, 3 },
+    { 640, 480, 1 },
+    { 480, 320, 3 },
+    { 352, 288, 6 },
+    { 320, 240, 1 },
+    { 176, 144, 6 },
+};
+static int S5K2P6_HIDDEN_VIDEO_LIST[][3] = { // @ 0x000e62e4
+    { 1920, 936, 8 },
+};
+static int S5K2P6_FPS_RANGE_LIST[][2] = { // @ 0x000e62f0
+    { 10000, 10000 },
+    { 15000, 15000 },
+    { 15000, 20000 },
+    { 20000, 20000 },
+    { 24000, 24000 },
+    { 8000, 30000 },
+    { 10000, 30000 },
+    { 15000, 30000 },
+    { 30000, 30000 },
+};
+static int S5K2P6_HIDDEN_FPS_RANGE_LIST[][2] = { // @ 0x000e6338
+    { 10000, 24000 },
+    { 30000, 60000 },
+    { 60000, 60000 },
+    { 60000, 120000 },
+    { 120000, 120000 },
+};
+
+static int SIZE_LUT_S5K5E9[][11] = {
+    { 0, 2560, 1440, 2560, 1440, 2560, 1440, 2560, 1440, 2560, 1440 },
+    { 1, 2576, 1932, 2576, 1932, 2576, 1932, 2576, 1932, 2576, 1932 },
+    { 2, 1920, 1920, 1920, 1920, 1920, 1920, 1920, 1920, 1920, 1920 },
+    { 0, 1280, 720, 1280, 720, 1280, 720, 1280, 720, 1280, 720 },
+    { 1, 1280, 960, 1280, 960, 1280, 960, 1280, 960, 1280, 960 },
+    { 2, 1920, 1920, 1920, 1920, 960, 960, 960, 960, 480, 480 },
+};
+static int S5K5E9_PREVIEW_LIST[][3] = { // @ 0x000ec598
+    { 2576, 1932, 1 },
+    { 2560, 1440, 0 },
+    { 2048, 1536, 1 },
+    { 2048, 1152, 0 },
+    { 1920, 1920, 2 },
+    { 1920, 1080, 0 },
+    { 1440, 1080, 1 },
+    { 1280, 720, 0 },
+    { 1088, 1088, 2 },
+    { 960, 720, 1 },
+    { 720, 480, 3 },
+    { 640, 480, 1 },
+    { 352, 288, 6 },
+    { 320, 240, 1 },
+    { 256, 144, 0 },
+    { 176, 144, 6 },
+};
+static int S5K5E9_HIDDEN_PREVIEW_LIST[][3] = { // @ 0x000ec658
+    { 2288, 1080, 9 },
+    { 1920, 1080, 0 },
+    { 1440, 1080, 1 },
+    { 1072, 1072, 2 },
+    { 1488, 720, 8 },
+    { 1920, 908, 9 },
+    { 1488, 704, 9 },
+    { 1056, 864, 6 },
+    { 1024, 768, 1 },
+    { 800, 600, 1 },
+    { 800, 480, 5 },
+    { 800, 450, 0 },
+    { 720, 720, 2 },
+    { 720, 480, 3 },
+    { 672, 448, 3 },
+    { 528, 432, 6 },
+    { 480, 320, 3 },
+    { 480, 270, 0 },
+};
+static int S5K5E9_HIDDEN_PICTURE_LIST[][3] = { // @ 0x000ec730
+    { 2576, 1932, 1 },
+    { 2560, 1440, 0 },
+    { 2560, 1248, 8 },
+    { 2560, 1212, 9 },
+    { 2304, 1120, 8 },
+    { 2224, 1080, 8 },
+    { 1920, 1920, 2 },
+    { 1600, 1200, 1 },
+    { 1280, 960, 1 },
+    { 1168, 960, 6 },
+    { 1728, 1728, 2 },
+    { 1056, 864, 6 },
+    { 1024, 768, 1 },
+    { 960, 960, 2 },
+    { 800, 600, 1 },
+    { 800, 480, 5 },
+    { 800, 450, 0 },
+    { 720, 480, 3 },
+    { 512, 384, 1 },
+    { 512, 288, 0 },
+    { 480, 320, 3 },
+    { 320, 240, 1 },
+    { 320, 180, 0 },
+};
+static int S5K5E9_THUMBNAIL_LIST[][3] = { // @ 0x000ec844
+    { 512, 384, 1 },
+    { 512, 288, 0 },
+    { 384, 384, 2 },
+    { 512, 242, 9 },
+    { 320, 240, 1 },
+    { 0, 0, 2 },
+};
+static int S5K5E9_VIDEO_LIST[][3] = { // @ 0x000ec88c
+    { 1920, 1080, 0 },
+    { 1440, 1080, 1 },
+    { 1088, 1088, 2 },
+    { 1280, 720, 0 },
+    { 960, 720, 1 },
+    { 800, 450, 0 },
+    { 720, 480, 3 },
+    { 640, 480, 1 },
+    { 480, 320, 3 },
+    { 352, 288, 6 },
+    { 320, 240, 1 },
+    { 176, 144, 6 },
+};
+static int S5K5E9_HIDDEN_VIDEO_LIST[][3] = { // @ 0x000ec91c
+    { 2288, 1080, 9 },
+    { 1920, 936, 8 },
+    { 1072, 1072, 2 },
+    { 1920, 908, 9 },
+    { 1488, 704, 9 },
+};
+static int S5K5E9_FPS_RANGE_LIST[][2] = {
+    { 7000, 7000 },
+    { 10000, 10000 },
+    { 15000, 15000 },
+    { 15000, 20000 },
+    { 20000, 20000 },
+    { 10000, 24000 },
+    { 15000, 24000 },
+    { 30000, 60000 },
+    { 60000, 60000 },
+    { 60000, 120000 },
+};
+
+ExynosCamera3SensorS5K4H5YCBase::ExynosCamera3SensorS5K4H5YCBase(int cameraId) : ExynosCamera3SensorInfoBase()
+{
+    ExynosSensorS5K4H5YCBase hal1;
+    copyHal1SensorTables(this, hal1);
+    bool isBack = (cameraId == CAMERA_ID_BACK);
+    initHal3CommonDefaults(this, isBack, isBack ? true : hasFrontFlashSysfs(), isBack);
+    fNumber = 1.9f;
+    focalLength = 2.27f;
+    sensorPhysicalSize[WIDTH] = 3.66f;
+    sensorPhysicalSize[HEIGHT] = 2.74f;
+}
+
+ExynosCamera3SensorS5K3M3Base::ExynosCamera3SensorS5K3M3Base(int cameraId) : ExynosCamera3SensorInfoBase()
+{
+    ExynosSensorS5K3M3Base hal1;
+    copyHal1SensorTables(this, hal1);
+    bool isBack = (cameraId == CAMERA_ID_BACK);
+    initHal3CommonDefaults(this, isBack, isBack ? true : hasFrontFlashSysfs(), isBack);
+    fNumber = 1.9f;
+    focalLength = 3.70f;
+    sensorPhysicalSize[WIDTH] = 4.69f;
+    sensorPhysicalSize[HEIGHT] = 3.52f;
+}
+
+ExynosCamera3SensorIMX258Base::ExynosCamera3SensorIMX258Base() : ExynosCamera3SensorInfoBase()
+{
+    maxPreviewW = 1920; maxPreviewH = 1080;
+    maxPictureW = 4128; maxPictureH = 3096;
+    maxVideoW = 1920;   maxVideoH = 1080;
+    maxSensorW = 4144;  maxSensorH = 3106;
+    sensorMarginW = 16; sensorMarginH = 10;
+    maxThumbnailW = 512; maxThumbnailH = 384;
+    fNumberNum = 17; fNumberDen = 10;
+    focalLengthNum = 360; focalLengthDen = 100;
+    apertureNum = 185; apertureDen = 100;
+    horizontalViewAngle[SIZE_RATIO_16_9] = 62.2f;
+    horizontalViewAngle[SIZE_RATIO_4_3] = 62.2f;
+    horizontalViewAngle[SIZE_RATIO_1_1] = 48.2f;
+    horizontalViewAngle[SIZE_RATIO_3_2] = 55.2f;
+    verticalViewAngle = 39.4f;
+    previewSizeLutMax = sizeof(PREVIEW_SIZE_LUT_IMX258) / (sizeof(int) * SIZE_OF_LUT);
+    pictureSizeLutMax = sizeof(PICTURE_SIZE_LUT_IMX258) / (sizeof(int) * SIZE_OF_LUT);
+    videoSizeLutMax   = sizeof(VIDEO_SIZE_LUT_3L2) / (sizeof(int) * SIZE_OF_LUT);
+    previewSizeLut    = PREVIEW_SIZE_LUT_IMX258;
+    pictureSizeLut    = PICTURE_SIZE_LUT_IMX258;
+    videoSizeLut      = VIDEO_SIZE_LUT_3L2;
+    sizeTableSupport  = true;
+    rearPreviewListMax       = sizeof(IMX258_PREVIEW_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+    rearPictureListMax       = sizeof(IMX258_PICTURE_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+    hiddenRearPreviewListMax = sizeof(IMX258_HIDDEN_PREVIEW_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+    hiddenRearPictureListMax = sizeof(IMX258_HIDDEN_PICTURE_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+    thumbnailListMax         = sizeof(IMX258_THUMBNAIL_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+    rearVideoListMax         = sizeof(IMX258_VIDEO_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+    hiddenRearVideoListMax   = sizeof(IMX258_HIDDEN_VIDEO_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+    rearFPSListMax           = sizeof(IMX258_FPS_RANGE_LIST) / (sizeof(int) * 2);
+    hiddenRearFPSListMax     = sizeof(IMX258_HIDDEN_FPS_RANGE_LIST) / (sizeof(int) * 2);
+    rearPreviewList       = IMX258_PREVIEW_LIST;
+    rearPictureList       = IMX258_PICTURE_LIST;
+    hiddenRearPreviewList = IMX258_HIDDEN_PREVIEW_LIST;
+    hiddenRearPictureList = IMX258_HIDDEN_PICTURE_LIST;
+    thumbnailList         = IMX258_THUMBNAIL_LIST;
+    rearVideoList         = IMX258_VIDEO_LIST;
+    hiddenRearVideoList   = IMX258_HIDDEN_VIDEO_LIST;
+    rearFPSList           = IMX258_FPS_RANGE_LIST;
+    hiddenRearFPSList     = IMX258_HIDDEN_FPS_RANGE_LIST;
+    initHal3CommonDefaults(this, true, true, true);
+    fNumber = 1.7f;
+    focalLength = 3.71f;
+    sensorPhysicalSize[WIDTH] = 4.69f;
+    sensorPhysicalSize[HEIGHT] = 3.52f;
+}
+
+ExynosCamera3SensorS5K2P6Base::ExynosCamera3SensorS5K2P6Base(int cameraId) : ExynosCamera3SensorInfoBase()
+{
+    bool isBack = (cameraId == CAMERA_ID_BACK);
+    maxPreviewW = 1920; maxPreviewH = 1080;
+    maxPictureW = 4608; maxPictureH = 3456;
+    maxVideoW = 1920;   maxVideoH = 1080;
+    maxSensorW = 4608;  maxSensorH = 3456;
+    sensorMarginW = 0;  sensorMarginH = 0;
+    maxThumbnailW = 512; maxThumbnailH = 384;
+    fNumberNum = 17; fNumberDen = 10;
+    focalLengthNum = 393; focalLengthDen = 100;
+    previewSizeLutMax = sizeof(PREVIEW_SIZE_LUT_S5K2P6) / (sizeof(int) * SIZE_OF_LUT);
+    pictureSizeLutMax = sizeof(PICTURE_SIZE_LUT_S5K2P6) / (sizeof(int) * SIZE_OF_LUT);
+    videoSizeLutMax   = sizeof(VIDEO_SIZE_LUT_3L2) / (sizeof(int) * SIZE_OF_LUT);
+    previewSizeLut    = PREVIEW_SIZE_LUT_S5K2P6;
+    pictureSizeLut    = PICTURE_SIZE_LUT_S5K2P6;
+    videoSizeLut      = VIDEO_SIZE_LUT_3L2;
+    sizeTableSupport  = true;
+    thumbnailListMax  = sizeof(S5K2P6_THUMBNAIL_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+    thumbnailList     = S5K2P6_THUMBNAIL_LIST;
+    if (isBack) {
+        rearPreviewListMax       = sizeof(S5K2P6_PREVIEW_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+        rearPictureListMax       = rearPreviewListMax;
+        hiddenRearPreviewListMax = sizeof(S5K2P6_HIDDEN_PREVIEW_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+        hiddenRearPictureListMax = sizeof(S5K2P6_HIDDEN_PICTURE_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+        rearVideoListMax         = sizeof(S5K2P6_VIDEO_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+        hiddenRearVideoListMax   = sizeof(S5K2P6_HIDDEN_VIDEO_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+        rearFPSListMax           = sizeof(S5K2P6_FPS_RANGE_LIST) / (sizeof(int) * 2);
+        hiddenRearFPSListMax     = sizeof(S5K2P6_HIDDEN_FPS_RANGE_LIST) / (sizeof(int) * 2);
+        rearPreviewList       = S5K2P6_PREVIEW_LIST;
+        rearPictureList       = S5K2P6_PREVIEW_LIST;
+        hiddenRearPreviewList = S5K2P6_HIDDEN_PREVIEW_LIST;
+        hiddenRearPictureList = S5K2P6_HIDDEN_PICTURE_LIST;
+        rearVideoList         = S5K2P6_VIDEO_LIST;
+        hiddenRearVideoList   = S5K2P6_HIDDEN_VIDEO_LIST;
+        rearFPSList           = S5K2P6_FPS_RANGE_LIST;
+        hiddenRearFPSList     = S5K2P6_HIDDEN_FPS_RANGE_LIST;
+    } else {
+        frontPreviewListMax       = sizeof(S5K2P6_PREVIEW_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+        frontPictureListMax       = frontPreviewListMax;
+        hiddenFrontPreviewListMax = sizeof(S5K2P6_HIDDEN_PREVIEW_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+        hiddenFrontPictureListMax = sizeof(S5K2P6_HIDDEN_PICTURE_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+        frontVideoListMax         = sizeof(S5K2P6_VIDEO_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+        hiddenFrontVideoListMax   = sizeof(S5K2P6_HIDDEN_VIDEO_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+        frontFPSListMax           = sizeof(S5K2P6_FPS_RANGE_LIST) / (sizeof(int) * 2);
+        hiddenFrontFPSListMax     = sizeof(S5K2P6_HIDDEN_FPS_RANGE_LIST) / (sizeof(int) * 2);
+        frontPreviewList       = S5K2P6_PREVIEW_LIST;
+        frontPictureList       = S5K2P6_PREVIEW_LIST;
+        hiddenFrontPreviewList = S5K2P6_HIDDEN_PREVIEW_LIST;
+        hiddenFrontPictureList = S5K2P6_HIDDEN_PICTURE_LIST;
+        frontVideoList         = S5K2P6_VIDEO_LIST;
+        hiddenFrontVideoList   = S5K2P6_HIDDEN_VIDEO_LIST;
+        frontFPSList           = S5K2P6_FPS_RANGE_LIST;
+        hiddenFrontFPSList     = S5K2P6_HIDDEN_FPS_RANGE_LIST;
+    }
+    initHal3CommonDefaults(this, isBack, isBack ? true : hasFrontFlashSysfs(), isBack);
+    fNumber = 1.7f;
+    focalLength = 3.93f;
+    sensorPhysicalSize[WIDTH] = 5.18f;
+    sensorPhysicalSize[HEIGHT] = 3.89f;
+}
+
+ExynosCamera3SensorS5K5E9Base::ExynosCamera3SensorS5K5E9Base(int cameraId) : ExynosCamera3SensorInfoBase()
+{
+    bool isBack = (cameraId == CAMERA_ID_BACK);
+    maxPreviewW = 2576; maxPreviewH = 1932;
+    maxPictureW = 2576; maxPictureH = 1932;
+    maxVideoW = 1920;   maxVideoH = 1080;
+    maxSensorW = 2576;  maxSensorH = 1932;
+    sensorMarginW = 0;  sensorMarginH = 0;
+    maxThumbnailW = 512; maxThumbnailH = 384;
+    fNumberNum = 20; fNumberDen = 10;
+    focalLengthNum = 370; focalLengthDen = 100;
+    previewSizeLutMax = sizeof(SIZE_LUT_S5K5E9) / (sizeof(int) * SIZE_OF_LUT);
+    pictureSizeLutMax = previewSizeLutMax;
+    videoSizeLutMax   = previewSizeLutMax;
+    previewSizeLut    = SIZE_LUT_S5K5E9;
+    pictureSizeLut    = SIZE_LUT_S5K5E9;
+    videoSizeLut      = SIZE_LUT_S5K5E9;
+    sizeTableSupport  = true;
+    thumbnailListMax  = sizeof(S5K5E9_THUMBNAIL_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+    thumbnailList     = S5K5E9_THUMBNAIL_LIST;
+    frontPreviewListMax       = sizeof(S5K5E9_PREVIEW_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+    frontPictureListMax       = frontPreviewListMax;
+    hiddenFrontPreviewListMax = sizeof(S5K5E9_HIDDEN_PREVIEW_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+    hiddenFrontPictureListMax = sizeof(S5K5E9_HIDDEN_PICTURE_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+    frontVideoListMax         = sizeof(S5K5E9_VIDEO_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+    hiddenFrontVideoListMax   = sizeof(S5K5E9_HIDDEN_VIDEO_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+    frontFPSListMax           = sizeof(S5K5E9_FPS_RANGE_LIST) / (sizeof(int) * 2);
+    hiddenFrontFPSListMax     = frontFPSListMax;
+    frontPreviewList       = S5K5E9_PREVIEW_LIST;
+    frontPictureList       = S5K5E9_PREVIEW_LIST;
+    hiddenFrontPreviewList = S5K5E9_HIDDEN_PREVIEW_LIST;
+    hiddenFrontPictureList = S5K5E9_HIDDEN_PICTURE_LIST;
+    frontVideoList         = S5K5E9_VIDEO_LIST;
+    hiddenFrontVideoList   = S5K5E9_HIDDEN_VIDEO_LIST;
+    frontFPSList           = S5K5E9_FPS_RANGE_LIST;
+    hiddenFrontFPSList     = S5K5E9_FPS_RANGE_LIST;
+    initHal3CommonDefaults(this, isBack, isBack ? true : hasFrontFlashSysfs(), false);
+    fNumber = 2.0f;
+    focalLength = 2.27f;
+    sensorPhysicalSize[WIDTH] = 2.90f;
+    sensorPhysicalSize[HEIGHT] = 2.18f;
+}
 
 }; /* namespace android */

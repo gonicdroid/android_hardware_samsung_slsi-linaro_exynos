@@ -46,9 +46,63 @@ int calibrateB3(int srcSize, int dstSize) {
 }
 #endif
 
+#ifdef SENSOR_NAME_GET_FROM_FILE
+static int g_rearSensorId = -1;
+static int g_frontSensorId = -1;
+
+int getSensorIdFromFile(int camId)
+{
+    FILE *fp = NULL;
+    char sensor_name[50] = {0};
+    int sensorName = -1;
+    const char *path = NULL;
+
+    if (camId == CAMERA_ID_BACK) {
+        path = SENSOR_NAME_PATH_BACK;
+#ifdef SENSOR_NAME_PATH_BACK_1
+    } else if (camId == CAMERA_ID_BACK_1) {
+        path = SENSOR_NAME_PATH_BACK_1;
+#endif
+    } else {
+        path = SENSOR_NAME_PATH_FRONT;
+    }
+
+    fp = fopen(path, "r");
+    if (fp == NULL) {
+        ALOGE("ERR(%s[%d]):failed to open sysfs entry (%s)", __FUNCTION__, __LINE__, path);
+        return -1;
+    }
+
+    if (fgets(sensor_name, sizeof(sensor_name), fp) != NULL) {
+        sensorName = atoi(sensor_name);
+        ALOGD("DEBUG(%s[%d]):camId(%d) sysfs(%s) -> sensorId(%d)",
+                __FUNCTION__, __LINE__, camId, path, sensorName);
+    } else {
+        ALOGE("ERR(%s[%d]):failed to read sysfs entry (%s)", __FUNCTION__, __LINE__, path);
+    }
+
+    fclose(fp);
+    return (sensorName > 0) ? sensorName : -1;
+}
+#endif
+
 int getSensorId(int camId)
 {
     int sensorId = -1;
+
+#ifdef SENSOR_NAME_GET_FROM_FILE
+    if (camId == CAMERA_ID_BACK) {
+        if (g_rearSensorId <= 0)
+            g_rearSensorId = getSensorIdFromFile(camId);
+        if (g_rearSensorId > 0)
+            return g_rearSensorId;
+    } else if (camId == CAMERA_ID_FRONT) {
+        if (g_frontSensorId <= 0)
+            g_frontSensorId = getSensorIdFromFile(camId);
+        if (g_frontSensorId > 0)
+            return g_frontSensorId;
+    }
+#endif
 
     if (camId == CAMERA_ID_BACK) {
         sensorId = MAIN_CAMERA_SENSOR_NAME;

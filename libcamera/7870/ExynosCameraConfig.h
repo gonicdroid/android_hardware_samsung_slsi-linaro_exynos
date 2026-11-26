@@ -37,6 +37,8 @@
 
 /* Sensor detection via sysfs (/sys/class/camera/rear/rear_sensorid, etc.) */
 #define SENSOR_NAME_GET_FROM_FILE
+#define SENSOR_NAME_PATH_BACK           "/sys/class/camera/rear/rear_sensorid"
+#define SENSOR_NAME_PATH_FRONT          "/sys/class/camera/front/front_sensorid"
 #define SENSOR_FW_GET_FROM_FILE
 #define TORCH_FILE_PATH                 "/sys/class/camera/flash/rear_torch_flash"
 #define FRONT_TORCH_FILE_PATH           "/sys/class/camera/flash/front_torch_flash"
@@ -376,7 +378,7 @@ enum pipeline {
 #define INITIAL_SKIP_FRAME                      8
 #define MAX_YUV_STREAM_COUNT                    3
 
-#define HIGH_RESOLUTION_MIN_PIXEL_SIZE          (4128 * 3096)
+#define HIGH_RESOLUTION_MIN_PIXEL_SIZE          (4608 * 3456)
 #define FHD_PIXEL_SIZE                          (1920 * 1080)
 #define YUV_FORMAT_MIN_DURATION                 33333333L
 #define STALL_FORMAT_MIN_DURATION               33333333L
