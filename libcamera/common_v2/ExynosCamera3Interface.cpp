@@ -363,7 +363,8 @@ static int HAL_getCameraInfo(int cameraId, struct camera_info *info)
     }
 
     /* set facing and orientation */
-    memcpy(info, &sCameraInfo[cameraId], sizeof(CameraInfo));
+    info->facing = sCameraInfo[cameraId][0];
+    info->orientation = sCameraInfo[cameraId][1];
 
     /* set device API version */
     info->device_version = CAMERA_DEVICE_API_VERSION_3_3;

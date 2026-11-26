@@ -7761,7 +7761,7 @@ bool ExynosCamera3Parameters::isReprocessingIspMcscOTF(void)
                 ALOGW("WRN(%s[%d]): FRONT_CAMERA_DUAL_ISP_MCSC_OTF_REPROCESSING is not defined", __FUNCTION__, __LINE__);
 #endif
             } else {
-#ifdef FRONT_CAMERA_SINGLE_3AA_OTF_MCSC_REPROCESSING
+#ifdef FRONT_CAMERA_SINGLE_ISP_MCSC_OTF_REPROCESSING
                 otf = FRONT_CAMERA_SINGLE_ISP_MCSC_OTF_REPROCESSING;
 #else
                 ALOGW("WRN(%s[%d]): FRONT_CAMERA_SINGLE_ISP_MCSC_OTF_REPROCESSING is not defined", __FUNCTION__, __LINE__);

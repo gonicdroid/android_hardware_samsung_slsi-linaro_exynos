@@ -16,6 +16,8 @@
 
 #define LOG_TAG "ExynosCameraMemoryAllocator"
 #include "ExynosCameraMemory.h"
+#include <ui/GraphicBufferMapper.h>
+#include <ui/Rect.h>
 
 namespace android {
 
@@ -162,8 +164,8 @@ sp<GraphicBuffer> ExynosCameraGraphicBufferAllocator::m_alloc(int index,
     }
 
     if (planeCount == 1) {
-        m_privateHandle[index] = new private_handle_t(fdArr[0], bufSize[0], grallocUsage, width, height,
-            halPixelFormat, halPixelFormat, halPixelFormat, width, height, 0);
+        m_privateHandle[index] = new private_handle_t(fdArr[0], -1, -1, bufSize[0], 0, 0,
+            grallocUsage, width, height, halPixelFormat, halPixelFormat, halPixelFormat, stride, height, 0);
 
         m_privateHandle[index]->base = (uint64_t)bufAddr[0];
         m_privateHandle[index]->offset = 0;
@@ -175,7 +177,8 @@ sp<GraphicBuffer> ExynosCameraGraphicBufferAllocator::m_alloc(int index,
     ALOGV("DEBUG(%s[%d]):new GraphicBuffer(bufAddr(%p), width(%d), height(%d), halPixelFormat(%d), grallocUsage(%d), stride(%d), m_privateHandle[%d](%p), false)",
             __FUNCTION__, __LINE__, bufAddr[0], width, height, halPixelFormat, grallocUsage, stride, index, m_privateHandle[index]);
 
-    m_graphicBuffer[index] = new GraphicBuffer(width, height, halPixelFormat, grallocUsage, stride, (native_handle_t*)m_privateHandle[index], false);
+    m_graphicBuffer[index] = new GraphicBuffer((native_handle_t*)m_privateHandle[index],
+            GraphicBuffer::WRAP_HANDLE, width, height, halPixelFormat, 1, (uint64_t)grallocUsage, stride);
 
     m_flagGraphicBufferAlloc[index] = true;
 
@@ -858,6 +861,8 @@ int ExynosCameraStreamAllocator::lock(
     void  *grallocAddr[3] = {NULL};
     const private_handle_t *priv_handle = NULL;
     int   grallocFd[3] = {0};
+    Rect  bounds;
+    uint32_t lockUsage = 0;
     ExynosCameraDurationTimer   lockbufferTimer;
 
     if (bufHandle == NULL) {
@@ -877,29 +882,53 @@ int ExynosCameraStreamAllocator::lock(
     usage  = m_allocator->usage;
     format = m_allocator->format;
 
+    bounds = Rect((int32_t)width, (int32_t)height);
+    if (format == HAL_PIXEL_FORMAT_BLOB) {
+        const private_handle_t *ph = private_handle_t::dynamicCast(**bufHandle);
+        if (ph && ph->width > 0)
+            bounds = Rect((int32_t)ph->width, 1);
+        else
+            bounds = Rect((int32_t)(width * height), 1);
+    }
+
+    lockUsage = usage | GRALLOC_USAGE_SW_READ_OFTEN | GRALLOC_USAGE_SW_WRITE_OFTEN;
+
     switch (format) {
-    case HAL_PIXEL_FORMAT_YCbCr_420_888:
-        android_ycbcr ycbcr;
+    case HAL_PIXEL_FORMAT_YCbCr_420_888: {
+        android_ycbcr ycbcr = {};
         lockbufferTimer.start();
-        ret = m_grallocHal->lock_ycbcr(
-                m_grallocHal,
-                **bufHandle,
-                usage,
-                0, 0, /* left, top */
-                width, height,
-                &ycbcr);
+        ret = GraphicBufferMapper::get().lockYCbCr(**bufHandle, lockUsage, bounds, &ycbcr);
+        if (ret != NO_ERROR)
+            ret = GraphicBufferMapper::get().lockYCbCr(**bufHandle, usage, bounds, &ycbcr);
         lockbufferTimer.stop();
-        grallocAddr[0] = ycbcr.y;
+        if (ret == NO_ERROR) {
+            grallocAddr[0] = ycbcr.y;
+            grallocAddr[1] = ycbcr.cb;
+            grallocAddr[2] = ycbcr.cr;
+        }
         break;
+    }
     default:
         lockbufferTimer.start();
-        ret = m_grallocHal->lock(
-                m_grallocHal,
-                **bufHandle,
-                usage,
-                0, 0, /* left, top */
-                width, height,
-                grallocAddr);
+        if (format != HAL_PIXEL_FORMAT_BLOB && planeCount > 1) {
+            android_ycbcr ycbcr = {};
+            ret = GraphicBufferMapper::get().lockYCbCr(**bufHandle, lockUsage, bounds, &ycbcr);
+            if (ret != NO_ERROR)
+                ret = GraphicBufferMapper::get().lockYCbCr(**bufHandle, usage, bounds, &ycbcr);
+            if (ret == NO_ERROR) {
+                grallocAddr[0] = ycbcr.y;
+                grallocAddr[1] = ycbcr.cb;
+                grallocAddr[2] = ycbcr.cr;
+            } else {
+                ret = GraphicBufferMapper::get().lock(**bufHandle, lockUsage, bounds, &grallocAddr[0]);
+                if (ret != NO_ERROR)
+                    ret = GraphicBufferMapper::get().lock(**bufHandle, usage, bounds, &grallocAddr[0]);
+            }
+        } else {
+            ret = GraphicBufferMapper::get().lock(**bufHandle, lockUsage, bounds, &grallocAddr[0]);
+            if (ret != NO_ERROR)
+                ret = GraphicBufferMapper::get().lock(**bufHandle, usage, bounds, &grallocAddr[0]);
+        }
         lockbufferTimer.stop();
         break;
     }
@@ -930,18 +959,17 @@ int ExynosCameraStreamAllocator::lock(
         goto func_exit;
     }
 
-    priv_handle = private_handle_t::dynamicCast(**bufHandle);
-
-    switch (planeCount) {
-    case 3:
-        grallocFd[2] = priv_handle->fd2;
-    case 2:
-        grallocFd[1] = priv_handle->fd1;
-    case 1:
-        grallocFd[0] = priv_handle->fd;
-        break;
-    default:
-        break;
+    {
+        buffer_handle_t h = **bufHandle;
+        int numFds = h ? h->numFds : 0;
+        for (int i = 0; i < planeCount && i < 3; i++) {
+            if (i < numFds)
+                grallocFd[i] = h->data[i];
+            else if (numFds > 0)
+                grallocFd[i] = h->data[0];
+            else
+                grallocFd[i] = -1;
+        }
     }
 
     *isLocked    = true;
@@ -975,7 +1003,7 @@ int ExynosCameraStreamAllocator::unlock(buffer_handle_t *bufHandle)
         goto func_exit;
     }
 
-    ret = m_grallocHal->unlock(m_grallocHal, *bufHandle);
+    ret = GraphicBufferMapper::get().unlock(*bufHandle);
 
     if (ret != 0)
         ALOGE("ERR(%s):grallocHal->unlock failed", __FUNCTION__);

@@ -825,9 +825,9 @@ ResultRequest ExynosCamera3Request::popResult(uint32_t resultKey)
     ResultRequest result = NULL;
 
     result = m_popResult(resultKey, &m_resultList, &m_resultListLock);
-    if (result < 0){
-        ALOGE("ERR(%s[%d]):popResult is failed request - Key(%u) frameCount(%u) /  result - Key(%u) frameCount(%u)",
-            __FUNCTION__, __LINE__, m_key, m_frameCount, result->getKey(), result->getFrameCount());
+    if (result == nullptr) {
+        ALOGE("ERR(%s[%d]):popResult is failed request - Key(%u) frameCount(%u)",
+            __FUNCTION__, __LINE__, m_key, m_frameCount);
         result = NULL;
     }
 
@@ -839,9 +839,9 @@ ResultRequest ExynosCamera3Request::getResult(uint32_t resultKey)
     ResultRequest result = NULL;
 
     result = m_getResult(resultKey, &m_resultList, &m_resultListLock);
-    if (result < 0){
-        ALOGE("ERR(%s[%d]):popResult is failed request - Key(%u) frameCount(%u) /  result - Key(%u) frameCount(%u)",
-            __FUNCTION__, __LINE__, m_key, m_frameCount, result->getKey(), result->getFrameCount());
+    if (result == nullptr) {
+        ALOGE("ERR(%s[%d]):getResult is failed request - Key(%u) frameCount(%u)",
+            __FUNCTION__, __LINE__, m_key, m_frameCount);
         result = NULL;
     }
 

@@ -145,7 +145,7 @@ ExynosCameraFrameEntity *ExynosCameraFrame::getFirstEntity(void)
         return firstEntity;
     }
 
-    r = m_linkageList.begin()++;
+    r = m_linkageList.begin();
     m_currentEntity = r;
     firstEntity = *r;
 
@@ -698,7 +698,7 @@ ExynosCameraFrameEntity *ExynosCameraFrame::getFrameDoneEntity(void)
         return NULL;
     }
 
-    r = m_linkageList.begin()++;
+    r = m_linkageList.begin();
     curEntity = *r;
 
     while (r != m_linkageList.end()) {
@@ -735,7 +735,7 @@ ExynosCameraFrameEntity *ExynosCameraFrame::getFrameDoneEntity(uint32_t pipeID)
         return NULL;
     }
 
-    r = m_linkageList.begin()++;
+    r = m_linkageList.begin();
     curEntity = *r;
 
     while (r != m_linkageList.end()) {
@@ -772,7 +772,7 @@ ExynosCameraFrameEntity *ExynosCameraFrame::getFrameDoneFirstEntity(void)
         return NULL;
     }
 
-    r = m_linkageList.begin()++;
+    r = m_linkageList.begin();
     curEntity = *r;
 
     while (r != m_linkageList.end()) {
@@ -817,7 +817,7 @@ ExynosCameraFrameEntity *ExynosCameraFrame::getFrameDoneFirstEntity(uint32_t pip
         return NULL;
     }
 
-    r = m_linkageList.begin()++;
+    r = m_linkageList.begin();
     curEntity = *r;
 
     while (r != m_linkageList.end()) {
@@ -1546,7 +1546,7 @@ status_t ExynosCameraFrame::m_deinit()
 
     Mutex::Autolock l(m_linkageLock);
     while (!m_linkageList.empty()) {
-        r = m_linkageList.begin()++;
+        r = m_linkageList.begin();
         if (*r) {
             curEntity = *r;
 

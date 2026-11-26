@@ -75,6 +75,10 @@ common_exynos_dirs += \
 endif
 endif
 
+ifeq ($(TARGET_SOC_BASE), exynos7870)
+common_exynos_dirs += libcamera/7870
+endif
+
 include $(call all-named-subdir-makefiles,$(common_exynos_dirs))
 else
 ifneq ($(filter exynos5,$(TARGET_BOARD_PLATFORM)),)
@@ -133,6 +137,10 @@ ifeq ($(BOARD_FRONT_CAMERA_USES_EXTERNAL_CAMERA), true)
 common_exynos_dirs += \
 	libcamera_external
 endif
+endif
+
+ifeq ($(TARGET_SOC_BASE), exynos7870)
+common_exynos_dirs += libcamera/7870
 endif
 
 include $(call all-named-subdir-makefiles,$(common_exynos_dirs))
