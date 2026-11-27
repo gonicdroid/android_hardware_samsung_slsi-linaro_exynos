@@ -251,7 +251,7 @@ ExynosCamera3SensorInfoBase::ExynosCamera3SensorInfoBase() : ExynosSensorInfoBas
 
     /* Android Sensor Static Metadata */
     sensitivityRange[MIN] = 100;
-    sensitivityRange[MAX] = 1600;
+    sensitivityRange[MAX] = 6400;
     colorFilterArrangement = ANDROID_SENSOR_INFO_COLOR_FILTER_ARRANGEMENT_RGGB;
     exposureTimeRange[MIN] = 14000L;
     exposureTimeRange[MAX] = 100000000L;
@@ -626,7 +626,7 @@ ExynosCamera3SensorS5K2P2Base::ExynosCamera3SensorS5K2P2Base() : ExynosCamera3Se
 
     /* Android Sensor Static Metadata */
     sensitivityRange[MIN] = 100;
-    sensitivityRange[MAX] = 1600;
+    sensitivityRange[MAX] = 6400;
     colorFilterArrangement = ANDROID_SENSOR_INFO_COLOR_FILTER_ARRANGEMENT_RGGB;
     exposureTimeRange[MIN] = 14000L;
     exposureTimeRange[MAX] = 100000000L;
@@ -1116,7 +1116,7 @@ ExynosCamera3SensorS5K2T2Base::ExynosCamera3SensorS5K2T2Base() : ExynosCamera3Se
 
     /* Android Sensor Static Metadata */
     sensitivityRange[MIN] = 100;
-    sensitivityRange[MAX] = 1600;
+    sensitivityRange[MAX] = 6400;
     colorFilterArrangement = ANDROID_SENSOR_INFO_COLOR_FILTER_ARRANGEMENT_RGGB;
     exposureTimeRange[MIN] = 14000L;
     exposureTimeRange[MAX] = 100000000L;
@@ -1767,11 +1767,11 @@ ExynosCamera3SensorS5K3M2Base::ExynosCamera3SensorS5K3M2Base() : ExynosCamera3Se
 
     /* Android Sensor Static Metadata */
     sensitivityRange[MIN] = 50;
-    sensitivityRange[MAX] = 1600;
+    sensitivityRange[MAX] = 6400;
     colorFilterArrangement = ANDROID_SENSOR_INFO_COLOR_FILTER_ARRANGEMENT_GRBG;
     exposureTimeRange[MIN] = 14000L;
-    exposureTimeRange[MAX] = 500000000L;
-    maxFrameDuration = 500000000L;
+    exposureTimeRange[MAX] = 125000000L;
+    maxFrameDuration = 125000000L;
     sensorPhysicalSize[WIDTH] = 3.20f;
     sensorPhysicalSize[HEIGHT] = 2.40f;
     whiteLevel = 1023;
@@ -2123,11 +2123,11 @@ ExynosCamera3SensorS5K3L2Base::ExynosCamera3SensorS5K3L2Base() : ExynosCamera3Se
 
     /* Android Sensor Static Metadata */
     sensitivityRange[MIN] = 50;
-    sensitivityRange[MAX] = 1600;
+    sensitivityRange[MAX] = 6400;
     colorFilterArrangement = ANDROID_SENSOR_INFO_COLOR_FILTER_ARRANGEMENT_GRBG;
     exposureTimeRange[MIN] = 14000L;
-    exposureTimeRange[MAX] = 500000000L;
-    maxFrameDuration = 500000000L;
+    exposureTimeRange[MAX] = 125000000L;
+    maxFrameDuration = 125000000L;
     sensorPhysicalSize[WIDTH] = 3.20f;
     sensorPhysicalSize[HEIGHT] = 2.40f;
     whiteLevel = 1023;
@@ -2476,7 +2476,7 @@ ExynosCamera3SensorS5K4E6Base::ExynosCamera3SensorS5K4E6Base() : ExynosCamera3Se
 
     /* Android Sensor Static Metadata */
     sensitivityRange[MIN] = 100;
-    sensitivityRange[MAX] = 1600;
+    sensitivityRange[MAX] = 6400;
     colorFilterArrangement = ANDROID_SENSOR_INFO_COLOR_FILTER_ARRANGEMENT_RGGB;
     exposureTimeRange[MIN] = 14000L;
     exposureTimeRange[MAX] = 125000000L;
@@ -2916,11 +2916,11 @@ ExynosCamera3SensorS5K5E2Base::ExynosCamera3SensorS5K5E2Base() : ExynosCamera3Se
 
     /* Android Sensor Static Metadata */
     sensitivityRange[MIN] = 100;
-    sensitivityRange[MAX] = 1600;
+    sensitivityRange[MAX] = 6400;
     colorFilterArrangement = ANDROID_SENSOR_INFO_COLOR_FILTER_ARRANGEMENT_RGGB;
     exposureTimeRange[MIN] = 14000L;
-    exposureTimeRange[MAX] = 500000000L;
-    maxFrameDuration = 500000000L; //125000000L;
+    exposureTimeRange[MAX] = 125000000L;
+    maxFrameDuration = 125000000L; //125000000L;
     sensorPhysicalSize[WIDTH] = 3.20f;
     sensorPhysicalSize[HEIGHT] = 2.40f;
     whiteLevel = 4000;
@@ -3204,11 +3204,11 @@ ExynosCamera3SensorS5K5E3Base::ExynosCamera3SensorS5K5E3Base() : ExynosCamera3Se
 
     /* Android Sensor Static Metadata */
     sensitivityRange[MIN] = 100;
-    sensitivityRange[MAX] = 1600;
+    sensitivityRange[MAX] = 6400;
     colorFilterArrangement = ANDROID_SENSOR_INFO_COLOR_FILTER_ARRANGEMENT_RGGB;
     exposureTimeRange[MIN] = 14000L;
-    exposureTimeRange[MAX] = 500000000L;
-    maxFrameDuration = 500000000L; //125000000L;
+    exposureTimeRange[MAX] = 125000000L;
+    maxFrameDuration = 125000000L; //125000000L;
     sensorPhysicalSize[WIDTH] = 3.20f;
     sensorPhysicalSize[HEIGHT] = 2.40f;
     whiteLevel = 4000;
@@ -3733,7 +3733,7 @@ ExynosCamera3SensorS5K2P8Base::ExynosCamera3SensorS5K2P8Base() : ExynosCamera3Se
 
     /* Android Sensor Static Metadata */
     sensitivityRange[MIN] = 100;
-    sensitivityRange[MAX] = 1600;
+    sensitivityRange[MAX] = 6400;
     colorFilterArrangement = ANDROID_SENSOR_INFO_COLOR_FILTER_ARRANGEMENT_RGGB;
     exposureTimeRange[MIN] = 14000L;
     exposureTimeRange[MAX] = 100000000L;
@@ -4066,7 +4066,7 @@ ExynosCamera3SensorS5K6B2Base::ExynosCamera3SensorS5K6B2Base() : ExynosCamera3Se
 
     /* Android Sensor Static Metadata */
     sensitivityRange[MIN] = 100;
-    sensitivityRange[MAX] = 1600;
+    sensitivityRange[MAX] = 6400;
     colorFilterArrangement = ANDROID_SENSOR_INFO_COLOR_FILTER_ARRANGEMENT_RGGB;
     exposureTimeRange[MIN] = 14000L;
     exposureTimeRange[MAX] = 250000000L;
@@ -4361,7 +4361,7 @@ ExynosCamera3SensorS5K6D1Base::ExynosCamera3SensorS5K6D1Base() : ExynosCamera3Se
 
     /* Android Sensor Static Metadata */
     sensitivityRange[MIN] = 100;
-    sensitivityRange[MAX] = 1600;
+    sensitivityRange[MAX] = 6400;
     colorFilterArrangement = ANDROID_SENSOR_INFO_COLOR_FILTER_ARRANGEMENT_RGGB;
     exposureTimeRange[MIN] = 14000L;
     exposureTimeRange[MAX] = 125000000L;
@@ -5210,7 +5210,7 @@ ExynosCamera3SensorIMX240Base::ExynosCamera3SensorIMX240Base() : ExynosCamera3Se
 
     /* Android Sensor Static Metadata */
     sensitivityRange[MIN] = 100;
-    sensitivityRange[MAX] = 1600;
+    sensitivityRange[MAX] = 6400;
     colorFilterArrangement = ANDROID_SENSOR_INFO_COLOR_FILTER_ARRANGEMENT_RGGB;
     exposureTimeRange[MIN] = 14000L;
     exposureTimeRange[MAX] = 100000000L;
@@ -5583,7 +5583,7 @@ ExynosCamera3SensorIMX240_2P2Base::ExynosCamera3SensorIMX240_2P2Base(int sensorI
 
     /* Android Sensor Static Metadata */
     sensitivityRange[MIN] = 50;
-    sensitivityRange[MAX] = 1600;
+    sensitivityRange[MAX] = 6400;
     colorFilterArrangement = ANDROID_SENSOR_INFO_COLOR_FILTER_ARRANGEMENT_GRBG;
     exposureTimeRange[MIN] = 14000L;
     exposureTimeRange[MAX] = 100000000L;
@@ -6449,10 +6449,10 @@ static void initHal3CommonDefaults(ExynosCamera3SensorInfoBase *s, bool isBack, 
     s->croppingType = ANDROID_SCALER_CROPPING_TYPE_FREEFORM;
 
     s->sensitivityRange[MIN] = 50;
-    s->sensitivityRange[MAX] = 1600;
+    s->sensitivityRange[MAX] = 6400;
     s->exposureTimeRange[MIN] = 14000L;
-    s->exposureTimeRange[MAX] = 500000000L;
-    s->maxFrameDuration = 500000000L;
+    s->exposureTimeRange[MAX] = 125000000L;
+    s->maxFrameDuration = 125000000L;
     s->whiteLevel = 4000;
     s->timestampSource = ANDROID_SENSOR_INFO_TIMESTAMP_SOURCE_REALTIME;
     s->referenceIlluminant1 = ANDROID_SENSOR_REFERENCE_ILLUMINANT1_DAYLIGHT;

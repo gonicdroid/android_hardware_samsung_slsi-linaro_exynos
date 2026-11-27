@@ -2044,6 +2044,19 @@ status_t ExynosCamera3MetadataConverter::translateSensorControlData(CameraMetada
         dst->ctl.sensor.frameDuration = (1000 * 1000 * 1000) / m_maxFps;
     }
 
+    if (m_isManualAeControl == true && dst->ctl.sensor.exposureTime > 0) {
+        if (dst->ctl.sensor.frameDuration < dst->ctl.sensor.exposureTime) {
+            dst->ctl.sensor.frameDuration = dst->ctl.sensor.exposureTime;
+        }
+        uint32_t neededMinFps = (uint32_t)(1000000000ULL / dst->ctl.sensor.frameDuration);
+        if (neededMinFps < 1) {
+            neededMinFps = 1;
+        }
+        if (dst->ctl.aa.aeTargetFpsRange[0] > neededMinFps) {
+            dst->ctl.aa.aeTargetFpsRange[0] = neededMinFps;
+        }
+    }
+
     if (m_isManualAeControl == true
         && settings.exists(ANDROID_SENSOR_SENSITIVITY)) {
         entry = settings.find(ANDROID_SENSOR_SENSITIVITY);
