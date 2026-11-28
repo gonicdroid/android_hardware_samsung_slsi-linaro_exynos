@@ -3028,6 +3028,17 @@ void ServiceExynosCameraBufferManager::m_resetSequenceQ()
     Mutex::Autolock lock(m_availableBufferIndexQLock);
     m_availableBufferIndexQ.clear();
 
+    m_fenceListLock.lock();
+    while (!m_fenceList.empty()) {
+        List<ExynosCameraFence *>::iterator r = m_fenceList.begin();
+        ExynosCameraFence *curFence = *r;
+        m_fenceList.erase(r);
+        if (curFence != NULL) {
+            delete curFence;
+        }
+    }
+    m_fenceListLock.unlock();
+
     /*
      * service buffer is given by service.
      * so, initial state is all un-available.

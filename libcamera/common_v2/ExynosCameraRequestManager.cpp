@@ -457,6 +457,14 @@ ExynosCamera3Request::ExynosCamera3Request(camera3_capture_request_t* request, C
 
     m_request = new camera3_capture_request_t;
     memcpy(m_request, request, sizeof(camera3_capture_request_t));
+    m_request->input_buffer = NULL;
+    if (request->num_output_buffers > 0 && request->output_buffers != NULL) {
+        camera3_stream_buffer_t *copiedBufs = new camera3_stream_buffer_t[request->num_output_buffers];
+        memcpy(copiedBufs, request->output_buffers, sizeof(camera3_stream_buffer_t) * request->num_output_buffers);
+        m_request->output_buffers = copiedBufs;
+    } else {
+        m_request->output_buffers = NULL;
+    }
     memset(m_streamIdList, 0x00, sizeof(m_streamIdList));
 
     m_key = m_request->frame_number;
@@ -541,6 +549,10 @@ status_t ExynosCamera3Request::m_deinit()
     status_t ret = NO_ERROR;
 
     if (m_request != NULL) {
+        if (m_request->output_buffers != NULL) {
+            delete[] m_request->output_buffers;
+            m_request->output_buffers = NULL;
+        }
         delete m_request;
     }
     m_request = NULL;
@@ -2055,21 +2067,28 @@ status_t ExynosCameraRequestManager::flushPendingRequests(void)
         const camera3_stream_buffer_t *srcBufs = obj->getOutputBuffers();
         if (numBufs > 0 && srcBufs != NULL) {
             camera3_stream_buffer_t *outBufs = new camera3_stream_buffer_t[numBufs];
+            uint32_t validBufs = 0;
             for (uint32_t i = 0; i < numBufs; i++) {
-                outBufs[i].stream = srcBufs[i].stream;
-                outBufs[i].buffer = srcBufs[i].buffer;
-                outBufs[i].status = CAMERA3_BUFFER_STATUS_ERROR;
-                outBufs[i].acquire_fence = -1;
-                outBufs[i].release_fence = -1;
+                if (srcBufs[i].stream == NULL || srcBufs[i].buffer == NULL) {
+                    continue;
+                }
+                outBufs[validBufs].stream = srcBufs[i].stream;
+                outBufs[validBufs].buffer = srcBufs[i].buffer;
+                outBufs[validBufs].status = CAMERA3_BUFFER_STATUS_ERROR;
+                outBufs[validBufs].acquire_fence = -1;
+                outBufs[validBufs].release_fence = -1;
+                validBufs++;
             }
-            camera3_capture_result_t result;
-            memset(&result, 0, sizeof(result));
-            result.frame_number = key;
-            result.result = NULL;
-            result.num_output_buffers = numBufs;
-            result.output_buffers = outBufs;
-            result.partial_result = 0;
-            m_callbackCaptureRequest(&result);
+            if (validBufs > 0) {
+                camera3_capture_result_t result;
+                memset(&result, 0, sizeof(result));
+                result.frame_number = key;
+                result.result = NULL;
+                result.num_output_buffers = validBufs;
+                result.output_buffers = outBufs;
+                result.partial_result = 0;
+                m_callbackCaptureRequest(&result);
+            }
             delete[] outBufs;
         }
 

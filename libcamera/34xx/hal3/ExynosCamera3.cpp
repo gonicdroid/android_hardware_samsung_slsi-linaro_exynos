@@ -1751,6 +1751,7 @@ status_t ExynosCamera3::flush()
     m_previewStreamVRAThread->requestExitAndWait();
     m_previewStream3AAThread->requestExitAndWait();
     m_previewStreamBayerThread->requestExitAndWait();
+    m_internalFrameThread->requestExitAndWait();
 
     /* Check queued requests from camera service */
     CLOGV2("ProcessListCount(%d)", list->size());
@@ -1892,6 +1893,27 @@ status_t ExynosCamera3::flush()
     } while(0);
 
     m_requestMgr->flushPendingRequests();
+
+    {
+        int streamIds[] = {
+            HAL_STREAM_ID_PREVIEW,
+            HAL_STREAM_ID_VIDEO,
+            HAL_STREAM_ID_CALLBACK,
+            HAL_STREAM_ID_JPEG,
+            HAL_STREAM_ID_RAW,
+            HAL_STREAM_ID_ZSL_OUTPUT,
+        };
+        for (size_t i = 0; i < sizeof(streamIds) / sizeof(streamIds[0]); i++) {
+            ExynosCameraStream *stream = NULL;
+            ExynosCameraBufferManager *bufferMgr = NULL;
+            if (m_streamManager->getStream(streamIds[i], &stream) == NO_ERROR && stream != NULL) {
+                stream->getBufferManager(&bufferMgr);
+                if (bufferMgr != NULL) {
+                    bufferMgr->resetBuffers();
+                }
+            }
+        }
+    }
 
      /* Pull all internal buffers */
     for (int bufIndex = 0; bufIndex < m_fliteBufferMgr->getAllocatedBufferCount(); bufIndex++)
@@ -6605,6 +6627,10 @@ bool ExynosCamera3::m_duplicateBufferThreadFunc(void)
     streamBuffer.release_fence = -1;
 
     request = m_requestMgr->getServiceRequest(newFrame->getFrameCount());
+    if (request == NULL) {
+        CLOGW2("request is NULL for frameCount(%d)", newFrame->getFrameCount());
+        goto func_exit;
+    }
 
     resultRequest = m_requestMgr->createResultRequest(newFrame->getFrameCount(), EXYNOS_REQUEST_RESULT::CALLBACK_BUFFER_ONLY, NULL, NULL);
     resultRequest->pushStreamBuffer(&streamBuffer);
