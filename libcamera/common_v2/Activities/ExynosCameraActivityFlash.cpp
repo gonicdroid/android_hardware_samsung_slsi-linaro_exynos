@@ -1510,6 +1510,7 @@ bool ExynosCameraActivityFlash::setFlashStep(enum FLASH_STEP flashStepVal)
         break;
     case FLASH_STEP_MAIN_START:
         m_isMainFlashFiring = true;
+        m_ShotFcount = 0;
         setShouldCheckedFcount(m_currentIspInputFcount + CAPTURE_SKIP_COUNT);
 
         m_waitingCount = 15;

@@ -323,6 +323,8 @@ private:
     mutable Mutex                   m_processLock;
     List<ExynosCameraFrame *>       m_captureProcessList;
     mutable Mutex                   m_captureProcessLock;
+    ExynosCameraFrame               *m_pendingFlashCaptureFrame;
+    int                             m_pendingFlashCaptureWaitCount;
     frame_queue_t                   *m_pipeFrameDoneQ[MAX_PIPE_NUM];
 
     frame_queue_t                   *m_duplicateBufferDoneQ;

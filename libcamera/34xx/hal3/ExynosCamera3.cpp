@@ -55,6 +55,8 @@ ExynosCamera3::ExynosCamera3(int cameraId, camera_metadata_t **info):
     m_captureSelector = NULL;
     m_sccCaptureSelector = NULL;
     m_captureZslSelector = NULL;
+    m_pendingFlashCaptureFrame = NULL;
+    m_pendingFlashCaptureWaitCount = 0;
 
     /* Create related classes */
     m_parameters = new ExynosCamera3Parameters(m_cameraId);
@@ -1752,6 +1754,12 @@ status_t ExynosCamera3::flush()
     m_previewStream3AAThread->requestExitAndWait();
     m_previewStreamBayerThread->requestExitAndWait();
     m_internalFrameThread->requestExitAndWait();
+
+    if (m_pendingFlashCaptureFrame != NULL) {
+        m_pendingFlashCaptureFrame->decRef();
+        m_pendingFlashCaptureFrame = NULL;
+    }
+    m_pendingFlashCaptureWaitCount = 0;
 
     /* Check queued requests from camera service */
     CLOGV2("ProcessListCount(%d)", list->size());
@@ -6340,6 +6348,85 @@ status_t ExynosCamera3::m_handlePreviewFrame(ExynosCameraFrame *frame, int pipeI
             frame->getFrameCount(),
             buffer.index);
         // TODO: extract this
+
+        {
+            struct camera2_stream *scpStream = (struct camera2_stream *)buffer.addr[buffer.planeCount - 1];
+            uint32_t hwFcount = (scpStream != NULL) ? scpStream->fcount : frame->getFrameCount();
+            ExynosCameraActivityFlash *flashMgr = m_activityControl->getFlashMgr();
+            uint32_t shotFcount = (flashMgr != NULL) ? flashMgr->getShotFcount() : 0;
+
+            if (m_pendingFlashCaptureFrame != NULL && frame != m_pendingFlashCaptureFrame) {
+                m_pendingFlashCaptureWaitCount++;
+                if ((shotFcount > 0 && hwFcount >= shotFcount + 1) ||
+                    m_pendingFlashCaptureWaitCount >= 15) {
+                    ExynosCameraFrame *pendingFrame = m_pendingFlashCaptureFrame;
+                    m_pendingFlashCaptureFrame = NULL;
+                    m_pendingFlashCaptureWaitCount = 0;
+
+                    int pipeIdSrc = entity->getPipeId();
+                    int scpNodeType = factory->getNodeType(PIPE_SCP);
+                    ExynosCameraFrameEntity *pendingEntity = pendingFrame->searchEntityByPipeId(pipeIdSrc);
+                    ExynosCameraBuffer oldBuf;
+                    if (pendingEntity != NULL && pendingEntity->getDstBuf(&oldBuf, scpNodeType) == NO_ERROR) {
+                        pendingEntity->setDstBufState(ENTITY_BUFFER_STATE_REQUESTED, scpNodeType);
+                        status_t swapRet1 = pendingEntity->setDstBuf(buffer, scpNodeType);
+                        pendingEntity->setDstBufState(ENTITY_BUFFER_STATE_COMPLETE, scpNodeType);
+
+                        entity->setDstBufState(ENTITY_BUFFER_STATE_REQUESTED, scpNodeType);
+                        status_t swapRet2 = entity->setDstBuf(oldBuf, scpNodeType);
+                        entity->setDstBufState(ENTITY_BUFFER_STATE_COMPLETE, scpNodeType);
+
+                        CLOGI2("Flash capture synced: pendingFrame(%d) using hwFcount(%u) shotFcount(%u) swapRet(%d,%d) buf(%d<->%d)",
+                                pendingFrame->getFrameCount(), hwFcount, shotFcount,
+                                swapRet1, swapRet2, oldBuf.index, buffer.index);
+                    }
+
+                    pendingFrame->setEntityState(entity->getPipeId(), ENTITY_STATE_COMPLETE);
+                    if (pendingFrame->getFrameCapture() == true) {
+                        pendingFrame->incRef();
+                        m_captureProcessLock.lock();
+                        m_captureProcessList.push_back(pendingFrame);
+                        m_captureProcessLock.unlock();
+
+                        ret = m_handleIsChainDone(pendingFrame);
+                        if (ret < 0)
+                            CLOGE2("m_handleIsChainDone fail, ret(%d)", ret);
+
+                        m_captureStreamThread->run(PRIORITY_DEFAULT);
+                    }
+                    m_generateDuplicateBuffers(pendingFrame, entity->getPipeId());
+
+                    if (pendingFrame->isComplete() == true) {
+                        m_sendNotify(pendingFrame->getFrameCount(), CAMERA3_MSG_SHUTTER);
+                        m_removeFrameFromList(&m_processList, &m_processLock, pendingFrame);
+                        pendingFrame->decRef();
+                        m_frameMgr->deleteFrame(pendingFrame);
+                        m_captureResultDoneCondition.signal();
+                    } else {
+                        pendingFrame->decRef();
+                    }
+                }
+            }
+
+            ExynosCameraRequest *curReq = m_requestMgr->getServiceRequest(frame->getFrameCount());
+            bool isStillCapture = (frame->getFrameCapture() == true) ||
+                (curReq != NULL && curReq->getCaptureIntent() == ANDROID_CONTROL_CAPTURE_INTENT_STILL_CAPTURE);
+            if (isStillCapture
+                && getCameraId() == CAMERA_ID_BACK
+                && m_parameters->isReprocessing() == false
+                && m_parameters->isUsing3acForIspc() == false
+                && m_pendingFlashCaptureFrame == NULL
+                && flashMgr != NULL
+                && flashMgr->getNeedCaptureFlash() == true
+                && (shotFcount == 0 || hwFcount < shotFcount + 1)) {
+                CLOGI2("Deferring flash capture frame(%d) hwFcount(%u) waiting for shotFcount(%u)+1",
+                        frame->getFrameCount(), hwFcount, shotFcount);
+                frame->incRef();
+                m_pendingFlashCaptureFrame = frame;
+                m_pendingFlashCaptureWaitCount = 0;
+                return NO_ERROR;
+            }
+        }
 
         if (frame->getFrameCapture() == true) {
             ret = frame->setEntityState(entity->getPipeId(), ENTITY_STATE_COMPLETE);
