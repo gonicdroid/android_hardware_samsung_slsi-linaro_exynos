@@ -2007,6 +2007,102 @@ status_t ExynosCameraRequestManager::flush()
     return ret;
 }
 
+status_t ExynosCameraRequestManager::flushPendingRequests(void)
+{
+    m_callbackSequencerLock.lock();
+    while (m_callbackSequencer != NULL) {
+        CallbackListkeys *callbackReqList = NULL;
+        m_callbackSequencer->getFrameCountList(&callbackReqList);
+        if (callbackReqList == NULL || callbackReqList->empty()) {
+            break;
+        }
+
+        uint32_t key = (uint32_t)(*callbackReqList->begin());
+        ExynosCameraRequest *obj = NULL;
+        bool inRunning = true;
+
+        if (m_get(key, &obj, &m_runningRequests[EXYNOS_REQUEST_TYPE::PREVIEW], &m_requestLock) < 0) {
+            inRunning = false;
+            obj = NULL;
+            m_requestLock.lock();
+            RequestInfoList *serviceList = &m_serviceRequests[EXYNOS_REQUEST_TYPE::PREVIEW];
+            for (RequestInfoListIterator iter = serviceList->begin(); iter != serviceList->end(); ++iter) {
+                if ((*iter) != NULL && (*iter)->getKey() == key) {
+                    obj = *iter;
+                    break;
+                }
+            }
+            m_requestLock.unlock();
+        }
+
+        if (obj == NULL) {
+            m_callbackSequencer->deleteFrameCount(key);
+            continue;
+        }
+
+        CLOGW("WARN(%s[%d]):Flushing stuck pending request key(%u) frameCount(%u)",
+                __FUNCTION__, __LINE__, key, obj->getFrameCount());
+
+        camera3_notify_msg_t notify;
+        memset(&notify, 0, sizeof(notify));
+        notify.type = CAMERA3_MSG_ERROR;
+        notify.message.error.frame_number = key;
+        notify.message.error.error_stream = NULL;
+        notify.message.error.error_code = CAMERA3_MSG_ERROR_REQUEST;
+        m_callbackNotifyRequest(&notify);
+
+        uint32_t numBufs = obj->getNumOfOutputBuffer();
+        const camera3_stream_buffer_t *srcBufs = obj->getOutputBuffers();
+        if (numBufs > 0 && srcBufs != NULL) {
+            camera3_stream_buffer_t *outBufs = new camera3_stream_buffer_t[numBufs];
+            for (uint32_t i = 0; i < numBufs; i++) {
+                outBufs[i].stream = srcBufs[i].stream;
+                outBufs[i].buffer = srcBufs[i].buffer;
+                outBufs[i].status = CAMERA3_BUFFER_STATUS_ERROR;
+                outBufs[i].acquire_fence = -1;
+                outBufs[i].release_fence = -1;
+            }
+            camera3_capture_result_t result;
+            memset(&result, 0, sizeof(result));
+            result.frame_number = key;
+            result.result = NULL;
+            result.num_output_buffers = numBufs;
+            result.output_buffers = outBufs;
+            result.partial_result = 0;
+            m_callbackCaptureRequest(&result);
+            delete[] outBufs;
+        }
+
+        m_callbackSequencer->deleteFrameCount(key);
+        uint32_t dummyKey = 0;
+        m_popKey(&dummyKey, obj->getFrameCount());
+        if (inRunning) {
+            if (m_pop(key, &obj, &m_runningRequests[EXYNOS_REQUEST_TYPE::PREVIEW], &m_requestLock) >= 0) {
+                m_delete(obj);
+            }
+        } else {
+            ExynosCameraRequest *erasedObj = NULL;
+            m_requestLock.lock();
+            RequestInfoList *serviceList = &m_serviceRequests[EXYNOS_REQUEST_TYPE::PREVIEW];
+            for (RequestInfoListIterator iter = serviceList->begin(); iter != serviceList->end(); ++iter) {
+                if ((*iter) != NULL && (*iter)->getKey() == key) {
+                    erasedObj = *iter;
+                    serviceList->erase(iter);
+                    break;
+                }
+            }
+            m_requestLock.unlock();
+            if (erasedObj != NULL) {
+                m_delete(erasedObj);
+            }
+        }
+
+        m_checkCallbackRequestSequence();
+    }
+    m_callbackSequencerLock.unlock();
+    return NO_ERROR;
+}
+
 status_t ExynosCameraRequestManager::m_getKey(uint32_t *key, uint32_t frameCount)
 {
     status_t ret = NO_ERROR;

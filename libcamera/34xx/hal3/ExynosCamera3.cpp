@@ -1789,8 +1789,9 @@ status_t ExynosCamera3::flush()
             camera3_notify_msg_t notify;
             uint64_t timeStamp = 0L;
             timeStamp = request->getSensorTimestamp();
-            if (timeStamp == 0L)
+            if (timeStamp == 0L || timeStamp <= (uint64_t)m_lastFrametime)
                 timeStamp = m_lastFrametime + 15000000; /* set dummy frame time */
+            m_lastFrametime = timeStamp;
             notify.type = CAMERA3_MSG_SHUTTER;
             notify.message.shutter.frame_number = request->getKey();
             notify.message.shutter.timestamp = timeStamp;
@@ -1889,6 +1890,8 @@ status_t ExynosCamera3::flush()
             curFrame = NULL;
         }
     } while(0);
+
+    m_requestMgr->flushPendingRequests();
 
      /* Pull all internal buffers */
     for (int bufIndex = 0; bufIndex < m_fliteBufferMgr->getAllocatedBufferCount(); bufIndex++)
@@ -3045,6 +3048,10 @@ status_t ExynosCamera3::m_sendNotify(uint32_t frameNumber, int type)
     request = m_requestMgr->getServiceRequest(frameNumber);
     frameCount = request->getKey();
     timeStamp = request->getSensorTimestamp();
+    if (timeStamp <= 0) {
+        timeStamp = m_lastFrametime + 15000000;
+        m_lastFrametime = timeStamp;
+    }
 
     CLOGV2("(%d)frame t(%lld), key : %d", frameCount, timeStamp, frameCount);
     switch (type) {

@@ -403,6 +403,7 @@ public:
     ExynosCamera3FrameFactory*      getFrameFactory(int key);
 
     status_t                       flush();
+    status_t                       flushPendingRequests(void);
 
     /* other helper functions */
     status_t                       isPrevRequest(void);
