@@ -3081,6 +3081,11 @@ status_t ExynosCamera3::m_sendNotify(uint32_t frameNumber, int type)
     if (timeStamp <= 0) {
         timeStamp = m_lastFrametime + 15000000;
         m_lastFrametime = timeStamp;
+        if (type == CAMERA3_MSG_SHUTTER) {
+            CameraMetadata result = request->getResultMeta();
+            result.update(ANDROID_SENSOR_TIMESTAMP, (int64_t *)&timeStamp, 1);
+            request->setResultMeta(result);
+        }
     }
 
     CLOGV2("(%d)frame t(%lld), key : %d", frameCount, timeStamp, frameCount);
@@ -6119,6 +6124,7 @@ status_t ExynosCamera3::m_updateTimestamp(ExynosCameraFrame *frame, ExynosCamera
     }
 
     m_lastFrametime = timeStamp;
+    shot_ext->shot.dm.sensor.timeStamp = timeStamp;
     shot_ext->shot.udm.sensor.timeStampBoot = timeStamp;
 
     if (flagPushResult == true)
