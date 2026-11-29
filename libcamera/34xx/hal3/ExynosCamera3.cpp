@@ -1466,6 +1466,7 @@ status_t ExynosCamera3::processCaptureRequest(camera3_capture_request *request)
     uint32_t maxBlockReqCount = 0;
     CameraMetadata meta;
     camera_metadata_entry_t entry;
+    bool isRealStillCapture = false;
 
     CLOGV2("Capture request (%d) #out(%d)", request->frame_number, request->num_output_buffers);
 
@@ -1521,26 +1522,25 @@ status_t ExynosCamera3::processCaptureRequest(camera3_capture_request *request)
     ret = m_pushRequest(request);
     ret = m_registerStreamBuffers(request);
 
-    if (m_cameraId == CAMERA_ID_BACK) {
-        bool isRealStillCapture = false;
-        for (uint32_t i = 0; i < request->num_output_buffers; i++) {
-            ExynosCameraStream *outStream = static_cast<ExynosCameraStream *>(request->output_buffers[i].stream->priv);
-            if (outStream != NULL) {
-                int outId = 0;
-                outStream->getID(&outId);
-                if ((outId % HAL_STREAM_ID_MAX) == HAL_STREAM_ID_JPEG ||
-                    (outId % HAL_STREAM_ID_MAX) == HAL_STREAM_ID_CALLBACK) {
-                    isRealStillCapture = true;
-                    break;
-                }
+    isRealStillCapture = false;
+    for (uint32_t i = 0; i < request->num_output_buffers; i++) {
+        ExynosCameraStream *outStream = static_cast<ExynosCameraStream *>(request->output_buffers[i].stream->priv);
+        if (outStream != NULL) {
+            int outId = 0;
+            outStream->getID(&outId);
+            if ((outId % HAL_STREAM_ID_MAX) == HAL_STREAM_ID_JPEG ||
+                (outId % HAL_STREAM_ID_MAX) == HAL_STREAM_ID_CALLBACK) {
+                isRealStillCapture = true;
+                break;
             }
         }
-        if (isRealStillCapture) {
-            ExynosCameraActivityFlash *flashMgr = m_activityControl->getFlashMgr();
-            if (flashMgr != NULL && flashMgr->getNeedCaptureFlash() == true) {
-                flashMgr->setFlashStep(ExynosCameraActivityFlash::FLASH_STEP_MAIN_START);
-                m_pendingFlashCaptureReqNum = (int32_t)request->frame_number;
-            }
+    }
+
+    if (m_cameraId == CAMERA_ID_BACK && isRealStillCapture) {
+        ExynosCameraActivityFlash *flashMgr = m_activityControl->getFlashMgr();
+        if (flashMgr != NULL && flashMgr->getNeedCaptureFlash() == true) {
+            flashMgr->setFlashStep(ExynosCameraActivityFlash::FLASH_STEP_MAIN_START);
+            m_pendingFlashCaptureReqNum = (int32_t)request->frame_number;
         }
     }
 
@@ -1586,7 +1586,7 @@ status_t ExynosCamera3::processCaptureRequest(camera3_capture_request *request)
             }
         }
 
-        if (intent == ANDROID_CONTROL_CAPTURE_INTENT_STILL_CAPTURE && (flashAllowed || s_frontFlashFiring || s_frontPrecaptureActive)) {
+        if (isRealStillCapture && (flashAllowed || s_frontFlashFiring || s_frontPrecaptureActive)) {
             s_frontPrecaptureActive = false;
             s_frontFlashFiring = true;
             s_frontCaptureReqNum = request->frame_number;
