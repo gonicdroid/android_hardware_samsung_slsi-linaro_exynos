@@ -991,6 +991,11 @@ int ExynosCameraActivityFlash::t_func3ABeforeHAL3(void *args)
                 m_flashStatus = FLASH_STATUS_MAIN_ON;
                 m_waitingCount--;
                 m_aeWaitMaxCount = 0;
+            } else {
+                shot_ext->shot.ctl.aa.vendor_aeflashMode = AA_FLASHMODE_AUTO;
+                shot_ext->shot.ctl.flash.flashMode = CAM2_FLASH_MODE_NONE;
+                shot_ext->shot.ctl.flash.firingTime = 0;
+                shot_ext->shot.ctl.flash.firingPower = 0;
             }
         } else if (m_flashStatus == FLASH_STATUS_MAIN_ON) {
             ALOGV("DEBUG(%s[%d]): Flash status is MAIN ON (fcount %d)",
@@ -1171,6 +1176,11 @@ int ExynosCameraActivityFlash::t_func3ABeforeHAL3(void *args)
                     m_flashStatus = FLASH_STATUS_MAIN_ON;
                     m_waitingCount--;
                     m_aeWaitMaxCount = 0;
+                } else {
+                    shot_ext->shot.ctl.aa.vendor_aeflashMode = AA_FLASHMODE_AUTO;
+                    shot_ext->shot.ctl.flash.flashMode = CAM2_FLASH_MODE_NONE;
+                    shot_ext->shot.ctl.flash.firingTime = 0;
+                    shot_ext->shot.ctl.flash.firingPower = 0;
                 }
             } else if (m_flashStatus == FLASH_STATUS_MAIN_ON) {
                 ALOGV("DEBUG(%s[%d]): Flash status is MAIN ON (fcount %d)",

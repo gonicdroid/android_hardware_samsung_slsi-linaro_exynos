@@ -6399,17 +6399,17 @@ status_t ExynosCamera3::m_handlePreviewFrame(ExynosCameraFrame *frame, int pipeI
                     ExynosCameraFrameEntity *pendingEntity = pendingFrame->searchEntityByPipeId(pipeIdSrc);
                     ExynosCameraBuffer oldBuf;
                     if (pendingEntity != NULL && pendingEntity->getDstBuf(&oldBuf, scpNodeType) == NO_ERROR) {
-                        int dataPlanes = buffer.planeCount - 1;
-                        for (int p = 0; p < dataPlanes && p < oldBuf.planeCount - 1; p++) {
-                            if (oldBuf.addr[p] != NULL && buffer.addr[p] != NULL &&
-                                oldBuf.size[p] >= buffer.size[p] && buffer.size[p] > 0) {
-                                memcpy(oldBuf.addr[p], buffer.addr[p], buffer.size[p]);
-                            }
-                        }
+                        pendingEntity->setDstBufState(ENTITY_BUFFER_STATE_REQUESTED, scpNodeType);
+                        status_t swapRet1 = pendingEntity->setDstBuf(buffer, scpNodeType);
+                        pendingEntity->setDstBufState(ENTITY_BUFFER_STATE_COMPLETE, scpNodeType);
 
-                        CLOGI2("Flash capture synced: pendingFrame(%d) using hwFcount(%u) shotFcount(%u) copied planes(%d) buf(%d<-%d)",
+                        entity->setDstBufState(ENTITY_BUFFER_STATE_REQUESTED, scpNodeType);
+                        status_t swapRet2 = entity->setDstBuf(oldBuf, scpNodeType);
+                        entity->setDstBufState(ENTITY_BUFFER_STATE_COMPLETE, scpNodeType);
+
+                        CLOGI2("Flash capture synced: pendingFrame(%d) using hwFcount(%u) shotFcount(%u) swapRet(%d,%d) buf(%d<->%d)",
                                 pendingFrame->getFrameCount(), hwFcount, shotFcount,
-                                dataPlanes, oldBuf.index, buffer.index);
+                                swapRet1, swapRet2, oldBuf.index, buffer.index);
                     }
 
                     pendingFrame->setEntityState(entity->getPipeId(), ENTITY_STATE_COMPLETE);
@@ -6439,8 +6439,13 @@ status_t ExynosCamera3::m_handlePreviewFrame(ExynosCameraFrame *frame, int pipeI
                 }
             }
 
-            bool isRealCaptureFrame = (frame->getFrameCapture() == true) ||
-                (m_pendingFlashCaptureReqNum >= 0 && frame->getFrameCount() == (uint32_t)m_pendingFlashCaptureReqNum);
+            bool isRealCaptureFrame = (frame->getFrameCapture() == true);
+            if (!isRealCaptureFrame && m_pendingFlashCaptureReqNum >= 0) {
+                ExynosCameraRequest *halReq = m_requestMgr->getServiceRequest(frame->getFrameCount());
+                if (halReq != NULL && (int32_t)halReq->getKey() == m_pendingFlashCaptureReqNum) {
+                    isRealCaptureFrame = true;
+                }
+            }
             if (isRealCaptureFrame
                 && getCameraId() == CAMERA_ID_BACK
                 && m_parameters->isReprocessing() == false
@@ -6450,13 +6455,16 @@ status_t ExynosCamera3::m_handlePreviewFrame(ExynosCameraFrame *frame, int pipeI
                 && flashMgr->getNeedCaptureFlash() == true
                 && flashMgr->getFlashStatus() != AA_FLASHMODE_OFF
                 && (shotFcount == 0 || hwFcount < shotFcount + 1)) {
-                CLOGI2("Deferring flash capture frame(%d) hwFcount(%u) waiting for shotFcount(%u)+1",
+                CLOGI2("Deferring flash capture frame(%d) hwFcount(%u) waiting for shotFcount(%u)",
                         frame->getFrameCount(), hwFcount, shotFcount);
                 m_pendingFlashCaptureReqNum = -1;
                 frame->incRef();
                 m_pendingFlashCaptureFrame = frame;
                 m_pendingFlashCaptureWaitCount = 0;
                 return NO_ERROR;
+            }
+            if (isRealCaptureFrame) {
+                m_pendingFlashCaptureReqNum = -1;
             }
         }
 
