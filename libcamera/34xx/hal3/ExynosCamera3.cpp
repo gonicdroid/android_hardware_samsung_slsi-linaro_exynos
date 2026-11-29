@@ -57,6 +57,7 @@ ExynosCamera3::ExynosCamera3(int cameraId, camera_metadata_t **info):
     m_captureZslSelector = NULL;
     m_pendingFlashCaptureFrame = NULL;
     m_pendingFlashCaptureWaitCount = 0;
+    m_pendingFlashCaptureReqNum = -1;
 
     /* Create related classes */
     m_parameters = new ExynosCamera3Parameters(m_cameraId);
@@ -1520,6 +1521,29 @@ status_t ExynosCamera3::processCaptureRequest(camera3_capture_request *request)
     ret = m_pushRequest(request);
     ret = m_registerStreamBuffers(request);
 
+    if (m_cameraId == CAMERA_ID_BACK) {
+        bool isRealStillCapture = false;
+        for (uint32_t i = 0; i < request->num_output_buffers; i++) {
+            ExynosCameraStream *outStream = static_cast<ExynosCameraStream *>(request->output_buffers[i].stream->priv);
+            if (outStream != NULL) {
+                int outId = 0;
+                outStream->getID(&outId);
+                if ((outId % HAL_STREAM_ID_MAX) == HAL_STREAM_ID_JPEG ||
+                    (outId % HAL_STREAM_ID_MAX) == HAL_STREAM_ID_CALLBACK) {
+                    isRealStillCapture = true;
+                    break;
+                }
+            }
+        }
+        if (isRealStillCapture) {
+            ExynosCameraActivityFlash *flashMgr = m_activityControl->getFlashMgr();
+            if (flashMgr != NULL && flashMgr->getNeedCaptureFlash() == true) {
+                flashMgr->setFlashStep(ExynosCameraActivityFlash::FLASH_STEP_MAIN_START);
+                m_pendingFlashCaptureReqNum = (int32_t)request->frame_number;
+            }
+        }
+    }
+
     /* 7. Calculate the timeout value for processing request based on actual fps setting */
     meta = request->settings;
 #ifdef FRONT_TORCH_FILE_PATH
@@ -1760,6 +1784,7 @@ status_t ExynosCamera3::flush()
         m_pendingFlashCaptureFrame = NULL;
     }
     m_pendingFlashCaptureWaitCount = 0;
+    m_pendingFlashCaptureReqNum = -1;
 
     /* Check queued requests from camera service */
     CLOGV2("ProcessListCount(%d)", list->size());
@@ -6364,7 +6389,7 @@ status_t ExynosCamera3::m_handlePreviewFrame(ExynosCameraFrame *frame, int pipeI
             if (m_pendingFlashCaptureFrame != NULL && frame != m_pendingFlashCaptureFrame) {
                 m_pendingFlashCaptureWaitCount++;
                 if ((shotFcount > 0 && hwFcount >= shotFcount + 1) ||
-                    m_pendingFlashCaptureWaitCount >= 15) {
+                    m_pendingFlashCaptureWaitCount >= 6) {
                     ExynosCameraFrame *pendingFrame = m_pendingFlashCaptureFrame;
                     m_pendingFlashCaptureFrame = NULL;
                     m_pendingFlashCaptureWaitCount = 0;
@@ -6374,17 +6399,17 @@ status_t ExynosCamera3::m_handlePreviewFrame(ExynosCameraFrame *frame, int pipeI
                     ExynosCameraFrameEntity *pendingEntity = pendingFrame->searchEntityByPipeId(pipeIdSrc);
                     ExynosCameraBuffer oldBuf;
                     if (pendingEntity != NULL && pendingEntity->getDstBuf(&oldBuf, scpNodeType) == NO_ERROR) {
-                        pendingEntity->setDstBufState(ENTITY_BUFFER_STATE_REQUESTED, scpNodeType);
-                        status_t swapRet1 = pendingEntity->setDstBuf(buffer, scpNodeType);
-                        pendingEntity->setDstBufState(ENTITY_BUFFER_STATE_COMPLETE, scpNodeType);
+                        int dataPlanes = buffer.planeCount - 1;
+                        for (int p = 0; p < dataPlanes && p < oldBuf.planeCount - 1; p++) {
+                            if (oldBuf.addr[p] != NULL && buffer.addr[p] != NULL &&
+                                oldBuf.size[p] >= buffer.size[p] && buffer.size[p] > 0) {
+                                memcpy(oldBuf.addr[p], buffer.addr[p], buffer.size[p]);
+                            }
+                        }
 
-                        entity->setDstBufState(ENTITY_BUFFER_STATE_REQUESTED, scpNodeType);
-                        status_t swapRet2 = entity->setDstBuf(oldBuf, scpNodeType);
-                        entity->setDstBufState(ENTITY_BUFFER_STATE_COMPLETE, scpNodeType);
-
-                        CLOGI2("Flash capture synced: pendingFrame(%d) using hwFcount(%u) shotFcount(%u) swapRet(%d,%d) buf(%d<->%d)",
+                        CLOGI2("Flash capture synced: pendingFrame(%d) using hwFcount(%u) shotFcount(%u) copied planes(%d) buf(%d<-%d)",
                                 pendingFrame->getFrameCount(), hwFcount, shotFcount,
-                                swapRet1, swapRet2, oldBuf.index, buffer.index);
+                                dataPlanes, oldBuf.index, buffer.index);
                     }
 
                     pendingFrame->setEntityState(entity->getPipeId(), ENTITY_STATE_COMPLETE);
@@ -6414,19 +6439,20 @@ status_t ExynosCamera3::m_handlePreviewFrame(ExynosCameraFrame *frame, int pipeI
                 }
             }
 
-            ExynosCameraRequest *curReq = m_requestMgr->getServiceRequest(frame->getFrameCount());
-            bool isStillCapture = (frame->getFrameCapture() == true) ||
-                (curReq != NULL && curReq->getCaptureIntent() == ANDROID_CONTROL_CAPTURE_INTENT_STILL_CAPTURE);
-            if (isStillCapture
+            bool isRealCaptureFrame = (frame->getFrameCapture() == true) ||
+                (m_pendingFlashCaptureReqNum >= 0 && frame->getFrameCount() == (uint32_t)m_pendingFlashCaptureReqNum);
+            if (isRealCaptureFrame
                 && getCameraId() == CAMERA_ID_BACK
                 && m_parameters->isReprocessing() == false
                 && m_parameters->isUsing3acForIspc() == false
                 && m_pendingFlashCaptureFrame == NULL
                 && flashMgr != NULL
                 && flashMgr->getNeedCaptureFlash() == true
+                && flashMgr->getFlashStatus() != AA_FLASHMODE_OFF
                 && (shotFcount == 0 || hwFcount < shotFcount + 1)) {
                 CLOGI2("Deferring flash capture frame(%d) hwFcount(%u) waiting for shotFcount(%u)+1",
                         frame->getFrameCount(), hwFcount, shotFcount);
+                m_pendingFlashCaptureReqNum = -1;
                 frame->incRef();
                 m_pendingFlashCaptureFrame = frame;
                 m_pendingFlashCaptureWaitCount = 0;

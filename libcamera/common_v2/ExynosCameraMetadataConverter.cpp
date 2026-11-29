@@ -1576,12 +1576,11 @@ status_t ExynosCamera3MetadataConverter::translateControlControlData(CameraMetad
     default:
         break;
     }
-    /* Check Capture Intent to turn on the main-flash */
+    /* Check Capture Intent to mark EXIF flash; main flash step is triggered
+     * in ExynosCamera3::processCaptureRequest only for real still/callback captures. */
     switch (dst->ctl.aa.captureIntent) {
     case AA_CAPTURE_INTENT_STILL_CAPTURE:
         if (m_flashMgr->getNeedCaptureFlash() == true) {
-            flashStep = ExynosCameraActivityFlash::FLASH_STEP_MAIN_START;
-            isFlashStepChanged = true;
             m_parameters->setMarkingOfExifFlash(1);
         } else {
             m_parameters->setMarkingOfExifFlash(0);
