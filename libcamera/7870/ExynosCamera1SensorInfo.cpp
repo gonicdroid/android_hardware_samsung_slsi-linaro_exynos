@@ -25,6 +25,8 @@ struct ExynosSensorInfoBase *createExynosCamera1SensorInfo(int cameraId)
         return new ExynosSensorS5K3M3Base();
     case SENSOR_NAME_IMX219:
         return new ExynosSensorIMX219Base();
+    case SENSOR_NAME_IMX258:
+        return new ExynosSensorS5K3L2Base();
     default:
         ALOGW("WRN(%s[%d]): unknown sensorId %d, using base info", __FUNCTION__, __LINE__, sensorId);
         return new ExynosSensorInfoBase();

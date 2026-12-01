@@ -6358,6 +6358,47 @@ static bool hasFrontFlashSysfs(void)
 
 static void initHal3CommonDefaults(ExynosCamera3SensorInfoBase *s, bool isBack, bool hasFlash, bool hasAf)
 {
+    if (!isBack && s->frontPreviewList == NULL && s->rearPreviewList != NULL) {
+        s->frontPreviewListMax = s->rearPreviewListMax;
+        s->frontPictureListMax = s->rearPictureListMax;
+        s->hiddenFrontPreviewListMax = s->hiddenRearPreviewListMax;
+        s->hiddenFrontPictureListMax = s->hiddenRearPictureListMax;
+        s->frontVideoListMax = s->rearVideoListMax;
+        s->hiddenFrontVideoListMax = s->hiddenRearVideoListMax;
+        s->frontFPSListMax = s->rearFPSListMax;
+        s->hiddenFrontFPSListMax = s->hiddenRearFPSListMax;
+        s->frontPreviewList = s->rearPreviewList;
+        s->frontPictureList = s->rearPictureList;
+        s->hiddenFrontPreviewList = s->hiddenRearPreviewList;
+        s->hiddenFrontPictureList = s->hiddenRearPictureList;
+        s->frontVideoList = s->rearVideoList;
+        s->hiddenFrontVideoList = s->hiddenRearVideoList;
+        s->frontFPSList = s->rearFPSList;
+        s->hiddenFrontFPSList = s->hiddenRearFPSList;
+    } else if (isBack && s->rearPreviewList == NULL && s->frontPreviewList != NULL) {
+        s->rearPreviewListMax = s->frontPreviewListMax;
+        s->rearPictureListMax = s->frontPictureListMax;
+        s->hiddenRearPreviewListMax = s->hiddenFrontPreviewListMax;
+        s->hiddenRearPictureListMax = s->hiddenFrontPictureListMax;
+        s->rearVideoListMax = s->frontVideoListMax;
+        s->hiddenRearVideoListMax = s->hiddenFrontVideoListMax;
+        s->rearFPSListMax = s->frontFPSListMax;
+        s->hiddenRearFPSListMax = s->hiddenFrontFPSListMax;
+        s->rearPreviewList = s->frontPreviewList;
+        s->rearPictureList = s->frontPictureList;
+        s->hiddenRearPreviewList = s->hiddenFrontPreviewList;
+        s->hiddenRearPictureList = s->hiddenFrontPictureList;
+        s->rearVideoList = s->frontVideoList;
+        s->hiddenRearVideoList = s->hiddenFrontVideoList;
+        s->rearFPSList = s->frontFPSList;
+        s->hiddenRearFPSList = s->hiddenFrontFPSList;
+    }
+
+    if (s->minFps == 0 || s->maxFps == 0) {
+        s->minFps = 1;
+        s->maxFps = 30;
+    }
+
     s->supportedHwLevel = ANDROID_INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED;
     s->lensFacing = isBack ? ANDROID_LENS_FACING_BACK : ANDROID_LENS_FACING_FRONT;
     s->capabilities = AVAILABLE_CAPABILITIES_LIMITED;
@@ -6420,6 +6461,9 @@ static void initHal3CommonDefaults(ExynosCamera3SensorInfoBase *s, bool isBack, 
     s->noiseReductionModes = AVAILABLE_NOISE_REDUCTION_MODES;
     s->noiseReductionModesLength = ARRAY_LENGTH(AVAILABLE_NOISE_REDUCTION_MODES);
 
+    s->aperture = 1.85f;
+    s->filterDensity = 0.0f;
+    s->hyperFocalDistance = hasAf ? (1.0f / 3.426f) : 0.0f;
     s->minimumFocusDistance = hasAf ? (1.0f / 0.1f) : 0.0f;
     if (hasAf) {
         s->afModes = AVAILABLE_AF_MODES_BACK;
@@ -6430,6 +6474,13 @@ static void initHal3CommonDefaults(ExynosCamera3SensorInfoBase *s, bool isBack, 
         s->afModesLength = ARRAY_LENGTH(AVAILABLE_AF_MODES_FRONT);
         s->focusDistanceCalibration = ANDROID_LENS_INFO_FOCUS_DISTANCE_CALIBRATION_UNCALIBRATED;
     }
+    s->shadingMapSize[WIDTH] = 1;
+    s->shadingMapSize[HEIGHT] = 1;
+    s->opticalAxisAngle[0] = 0.0f;
+    s->opticalAxisAngle[1] = 0.0f;
+    s->lensPosition[X_3D] = 0.0f;
+    s->lensPosition[Y_3D] = 20.0f;
+    s->lensPosition[Z_3D] = -5.0f;
     s->opticalStabilization = AVAILABLE_OPTICAL_STABILIZATION_BACK;
     s->opticalStabilizationLength = ARRAY_LENGTH(AVAILABLE_OPTICAL_STABILIZATION_BACK);
 
@@ -6450,6 +6501,7 @@ static void initHal3CommonDefaults(ExynosCamera3SensorInfoBase *s, bool isBack, 
 
     s->sensitivityRange[MIN] = 50;
     s->sensitivityRange[MAX] = 6400;
+    s->colorFilterArrangement = ANDROID_SENSOR_INFO_COLOR_FILTER_ARRANGEMENT_GRBG;
     s->exposureTimeRange[MIN] = 14000L;
     s->exposureTimeRange[MAX] = 125000000L;
     s->maxFrameDuration = 125000000L;
@@ -6463,6 +6515,37 @@ static void initHal3CommonDefaults(ExynosCamera3SensorInfoBase *s, bool isBack, 
     s->blackLevelPattern[B] = 1000;
     s->maxAnalogSensitivity = 800;
     s->orientation = isBack ? BACK_ROTATION : FRONT_ROTATION;
+    s->profileHueSatMapDimensions[HUE] = 1;
+    s->profileHueSatMapDimensions[SATURATION] = 2;
+    s->profileHueSatMapDimensions[VALUE] = 1;
+    s->testPatternModes = AVAILABLE_TEST_PATTERN_MODES;
+    s->testPatternModesLength = ARRAY_LENGTH(AVAILABLE_TEST_PATTERN_MODES);
+    s->colorTransformMatrix1 = COLOR_MATRIX1_3L2_3X3;
+    s->colorTransformMatrix2 = COLOR_MATRIX2_3L2_3X3;
+    s->forwardMatrix1 = FORWARD_MATRIX1_3L2_3X3;
+    s->forwardMatrix2 = FORWARD_MATRIX2_3L2_3X3;
+    s->calibration1 = UNIT_MATRIX_3L2_3X3;
+    s->calibration2 = UNIT_MATRIX_3L2_3X3;
+
+    s->faceDetectModes = AVAILABLE_FACE_DETECT_MODES;
+    s->faceDetectModesLength = ARRAY_LENGTH(AVAILABLE_FACE_DETECT_MODES);
+    s->histogramBucketCount = 64;
+    s->maxNumDetectedFaces = 16;
+    s->maxHistogramCount = 1000;
+    s->maxSharpnessMapValue = 1000;
+    s->sharpnessMapSize[WIDTH] = 64;
+    s->sharpnessMapSize[HEIGHT] = 64;
+    s->hotPixelMapModes = AVAILABLE_HOT_PIXEL_MAP_MODES;
+    s->hotPixelMapModesLength = ARRAY_LENGTH(AVAILABLE_HOT_PIXEL_MAP_MODES);
+
+    s->tonemapCurvePoints = 128;
+    s->toneMapModes = AVAILABLE_TONE_MAP_MODES;
+    s->toneMapModesLength = ARRAY_LENGTH(AVAILABLE_TONE_MAP_MODES);
+
+    s->leds = AVAILABLE_LEDS;
+    s->ledsLength = ARRAY_LENGTH(AVAILABLE_LEDS);
+
+    s->maxLatency = ANDROID_SYNC_MAX_LATENCY_PER_FRAME_CONTROL;
 }
 
 static int PREVIEW_SIZE_LUT_IMX258[][11] = { // @ 0x000e42e8
