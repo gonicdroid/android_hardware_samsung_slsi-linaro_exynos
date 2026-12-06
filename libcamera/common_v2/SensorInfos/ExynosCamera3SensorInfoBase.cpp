@@ -18,6 +18,7 @@
 /*#define LOG_NDEBUG 0 */
 #define LOG_TAG "ExynosCamera3SensorInfoBase"
 #include <cutils/log.h>
+#include <cutils/properties.h>
 #include <unistd.h>
 
 #include "ExynosCamera3SensorInfoBase.h"
@@ -28,6 +29,17 @@ namespace android {
 int g_rearSensorId = -1;
 int g_frontSensorId = -1;
 #endif
+
+static bool hasFrontFlashSysfs(void)
+{
+#ifdef FRONT_TORCH_FILE_PATH
+    if (!property_get_bool("ro.boot.camera.front_flash", true))
+        return false;
+    return (access(FRONT_TORCH_FILE_PATH, F_OK) == 0);
+#else
+    return false;
+#endif
+}
 
 ExynosCamera3SensorInfoBase::ExynosCamera3SensorInfoBase() : ExynosSensorInfoBase()
 {
@@ -570,12 +582,8 @@ ExynosCamera3SensorS5K2P2Base::ExynosCamera3SensorS5K2P2Base() : ExynosCamera3Se
     edgeModesLength = ARRAY_LENGTH(AVAILABLE_EDGE_MODES);
 
     /* Android Flash Static Metadata */
-#ifdef FRONT_TORCH_FILE_PATH
-    flashAvailable = (access(FRONT_TORCH_FILE_PATH, F_OK) == 0) ?
+    flashAvailable = hasFrontFlashSysfs() ?
         ANDROID_FLASH_INFO_AVAILABLE_TRUE : ANDROID_FLASH_INFO_AVAILABLE_FALSE;
-#else
-    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_FALSE;
-#endif
     chargeDuration = 0L;
     colorTemperature = 0;
     maxEnergy = 0;
@@ -1707,12 +1715,8 @@ ExynosCamera3SensorS5K3M2Base::ExynosCamera3SensorS5K3M2Base() : ExynosCamera3Se
     edgeModesLength = ARRAY_LENGTH(AVAILABLE_EDGE_MODES);
 
     /* Android Flash Static Metadata */
-#ifdef FRONT_TORCH_FILE_PATH
-    flashAvailable = (access(FRONT_TORCH_FILE_PATH, F_OK) == 0) ?
+    flashAvailable = hasFrontFlashSysfs() ?
         ANDROID_FLASH_INFO_AVAILABLE_TRUE : ANDROID_FLASH_INFO_AVAILABLE_FALSE;
-#else
-    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_FALSE;
-#endif
     chargeDuration = 0L;
     colorTemperature = 0;
     maxEnergy = 0;
@@ -2051,12 +2055,8 @@ ExynosCamera3SensorS5K3L2Base::ExynosCamera3SensorS5K3L2Base() : ExynosCamera3Se
     edgeModesLength = ARRAY_LENGTH(AVAILABLE_EDGE_MODES);
 
     /* Android Flash Static Metadata */
-#ifdef FRONT_TORCH_FILE_PATH
-    flashAvailable = (access(FRONT_TORCH_FILE_PATH, F_OK) == 0) ?
+    flashAvailable = hasFrontFlashSysfs() ?
         ANDROID_FLASH_INFO_AVAILABLE_TRUE : ANDROID_FLASH_INFO_AVAILABLE_FALSE;
-#else
-    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_FALSE;
-#endif
     if (flashAvailable == ANDROID_FLASH_INFO_AVAILABLE_TRUE) {
         aeModes = AVAILABLE_AE_MODES_BACK;
         aeModesLength = ARRAY_LENGTH(AVAILABLE_AE_MODES_BACK);
@@ -3129,12 +3129,8 @@ ExynosCamera3SensorS5K5E3Base::ExynosCamera3SensorS5K5E3Base() : ExynosCamera3Se
     edgeModesLength = ARRAY_LENGTH(AVAILABLE_EDGE_MODES);
 
     /* Android Flash Static Metadata */
-#ifdef FRONT_TORCH_FILE_PATH
-    flashAvailable = (access(FRONT_TORCH_FILE_PATH, F_OK) == 0) ?
+    flashAvailable = hasFrontFlashSysfs() ?
         ANDROID_FLASH_INFO_AVAILABLE_TRUE : ANDROID_FLASH_INFO_AVAILABLE_FALSE;
-#else
-    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_FALSE;
-#endif
     if (flashAvailable == ANDROID_FLASH_INFO_AVAILABLE_TRUE) {
         aeModes = AVAILABLE_AE_MODES_BACK;
         aeModesLength = ARRAY_LENGTH(AVAILABLE_AE_MODES_BACK);
@@ -3677,12 +3673,8 @@ ExynosCamera3SensorS5K2P8Base::ExynosCamera3SensorS5K2P8Base() : ExynosCamera3Se
     edgeModesLength = ARRAY_LENGTH(AVAILABLE_EDGE_MODES);
 
     /* Android Flash Static Metadata */
-#ifdef FRONT_TORCH_FILE_PATH
-    flashAvailable = (access(FRONT_TORCH_FILE_PATH, F_OK) == 0) ?
+    flashAvailable = hasFrontFlashSysfs() ?
         ANDROID_FLASH_INFO_AVAILABLE_TRUE : ANDROID_FLASH_INFO_AVAILABLE_FALSE;
-#else
-    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_FALSE;
-#endif
     chargeDuration = 0L;
     colorTemperature = 0;
     maxEnergy = 0;
@@ -5154,12 +5146,8 @@ ExynosCamera3SensorIMX240Base::ExynosCamera3SensorIMX240Base() : ExynosCamera3Se
     edgeModesLength = ARRAY_LENGTH(AVAILABLE_EDGE_MODES);
 
     /* Android Flash Static Metadata */
-#ifdef FRONT_TORCH_FILE_PATH
-    flashAvailable = (access(FRONT_TORCH_FILE_PATH, F_OK) == 0) ?
+    flashAvailable = hasFrontFlashSysfs() ?
         ANDROID_FLASH_INFO_AVAILABLE_TRUE : ANDROID_FLASH_INFO_AVAILABLE_FALSE;
-#else
-    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_FALSE;
-#endif
     chargeDuration = 0L;
     colorTemperature = 0;
     maxEnergy = 0;
@@ -5527,12 +5515,8 @@ ExynosCamera3SensorIMX240_2P2Base::ExynosCamera3SensorIMX240_2P2Base(int sensorI
     edgeModesLength = ARRAY_LENGTH(AVAILABLE_EDGE_MODES);
 
     /* Android Flash Static Metadata */
-#ifdef FRONT_TORCH_FILE_PATH
-    flashAvailable = (access(FRONT_TORCH_FILE_PATH, F_OK) == 0) ?
+    flashAvailable = hasFrontFlashSysfs() ?
         ANDROID_FLASH_INFO_AVAILABLE_TRUE : ANDROID_FLASH_INFO_AVAILABLE_FALSE;
-#else
-    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_FALSE;
-#endif
     chargeDuration = 0L;
     colorTemperature = 0;
     maxEnergy = 0;
@@ -5969,12 +5953,8 @@ ExynosCamera3SensorIMX260_2L1Base::ExynosCamera3SensorIMX260_2L1Base(int sensorI
     edgeModesLength = ARRAY_LENGTH(AVAILABLE_EDGE_MODES);
 
     /* Android Flash Static Metadata */
-#ifdef FRONT_TORCH_FILE_PATH
-    flashAvailable = (access(FRONT_TORCH_FILE_PATH, F_OK) == 0) ?
+    flashAvailable = hasFrontFlashSysfs() ?
         ANDROID_FLASH_INFO_AVAILABLE_TRUE : ANDROID_FLASH_INFO_AVAILABLE_FALSE;
-#else
-    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_FALSE;
-#endif
     chargeDuration = 0L;
     colorTemperature = 0;
     maxEnergy = 0;
@@ -6345,15 +6325,6 @@ static void copyHal1SensorTables(ExynosCamera3SensorInfoBase *dst, const ExynosS
     dst->hiddenFrontFPSList = src.hiddenFrontFPSList;
     dst->highResolutionCallbackW = src.highResolutionCallbackW;
     dst->highResolutionCallbackH = src.highResolutionCallbackH;
-}
-
-static bool hasFrontFlashSysfs(void)
-{
-#ifdef FRONT_TORCH_FILE_PATH
-    return (access(FRONT_TORCH_FILE_PATH, F_OK) == 0);
-#else
-    return false;
-#endif
 }
 
 static void initHal3CommonDefaults(ExynosCamera3SensorInfoBase *s, bool isBack, bool hasFlash, bool hasAf)
