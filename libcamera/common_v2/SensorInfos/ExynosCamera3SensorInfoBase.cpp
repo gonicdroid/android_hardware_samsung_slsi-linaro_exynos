@@ -6655,6 +6655,113 @@ static int IMX258_HIDDEN_FPS_RANGE_LIST[][2] = { // @ 0x000e4a04
     { 120000, 120000 },
 };
 
+static int PREVIEW_SIZE_LUT_S5K3M3_7870[][11] = {
+    { 1, 4144, 3106, 4144, 3106, 4128, 3096, 4128, 3096, 4128, 3096 },
+    { 0, 4144, 2332, 4144, 2332, 4128, 2322, 4128, 2322, 4128, 2322 },
+    { 2, 4144, 3106, 4144, 3106, 3088, 3088, 3088, 3088, 3088, 3088 },
+    { 3, 4144, 3106, 4144, 3106, 4128, 2752, 4128, 2752, 4128, 2752 },
+    { 4, 4144, 3106, 4144, 3106, 3872, 3096, 3872, 3096, 3872, 3096 },
+    { 5, 4144, 3106, 4144, 3106, 4128, 2476, 4128, 2476, 4128, 2476 },
+    { 6, 4144, 3106, 4144, 3106, 3784, 3096, 3784, 3096, 3784, 3096 },
+};
+static int PICTURE_SIZE_LUT_S5K3M3_7870[][11] = {
+    { 0, 2072, 1552, 2072, 1552, 2048, 1152, 2048, 1152, 2048, 1152 },
+    { 1, 2072, 1552, 2072, 1552, 2048, 1536, 2048, 1536, 2048, 1536 },
+    { 2, 2072, 1552, 2072, 1552, 1536, 1536, 1536, 1536, 1536, 1536 },
+    { 3, 2072, 1552, 2072, 1552, 1728, 1152, 1728, 1152, 1728, 1152 },
+    { 6, 2072, 1552, 2072, 1552, 1872, 1536, 1872, 1536, 1872, 1536 },
+    { 1, 4144, 3106, 4144, 3106, 4128, 3096, 4128, 3096, 4128, 3096 },
+    { 0, 4144, 2332, 4144, 2332, 4128, 2322, 4128, 2322, 4128, 2322 },
+};
+static int S5K3M3_7870_PREVIEW_LIST[][3] = {
+    { 4128, 3096, 1 },
+    { 4128, 2322, 0 },
+    { 3264, 2448, 1 },
+    { 3264, 1836, 0 },
+    { 3088, 3088, 2 },
+    { 2048, 1536, 1 },
+    { 2048, 1152, 0 },
+    { 1920, 1080, 0 },
+    { 1440, 1080, 1 },
+    { 1280,  720, 0 },
+    {  960,  720, 1 },
+    {  720,  480, 3 },
+    {  640,  480, 1 },
+    {  352,  288, 6 },
+    {  320,  240, 1 },
+    {  256,  144, 0 },
+    {  176,  144, 6 },
+};
+static int S5K3M3_7870_HIDDEN_PREVIEW_LIST[][3] = {
+    { 3840, 2160, 0 },
+    { 1600, 1200, 1 },
+    { 1280,  960, 1 },
+    { 1056,  864, 6 },
+    {  960,  540, 0 },
+    {  800,  600, 1 },
+    {  800,  480, 5 },
+    {  672,  448, 3 },
+    {  640,  360, 0 },
+    {  528,  432, 6 },
+    {  480,  320, 3 },
+    {  480,  270, 0 },
+};
+static int S5K3M3_7870_HIDDEN_PICTURE_LIST[][3] = {
+    { 3200, 2400, 1 },
+    { 3072, 1728, 0 },
+    { 2988, 2988, 2 },
+    { 2976, 2976, 2 },
+    { 2592, 1944, 1 },
+    { 2592, 1936, 1 },
+    { 2560, 1920, 1 },
+    { 2448, 2448, 2 },
+    { 2048, 1536, 1 },
+    { 1872, 1536, 6 },
+    { 1728, 1152, 3 },
+    { 1536, 1536, 2 },
+    {  992,  744, 1 },
+    {  992,  558, 0 },
+};
+static int S5K3M3_7870_THUMBNAIL_LIST[][3] = {
+    { 512, 384, 1 },
+    { 512, 288, 0 },
+    { 384, 384, 2 },
+    { 320, 240, 1 },
+    {   0,   0, 2 },
+};
+static int S5K3M3_7870_VIDEO_LIST[][3] = {
+    { 1920, 1080, 0 },
+    { 1440, 1080, 1 },
+    { 1280,  720, 0 },
+    {  960,  720, 1 },
+    {  800,  450, 0 },
+    {  720,  480, 3 },
+    {  640,  480, 1 },
+    {  480,  320, 3 },
+    {  352,  288, 6 },
+    {  320,  240, 1 },
+    {  176,  144, 6 },
+};
+static int S5K3M3_7870_HIDDEN_VIDEO_LIST[][3] = {
+    { 1072, 1072, 2 },
+};
+static int S5K3M3_7870_FPS_RANGE_LIST[][2] = {
+    {  7000,  7000 },
+    { 15000, 15000 },
+    { 24000, 24000 },
+    {  8000, 30000 },
+    { 10000, 30000 },
+    { 15000, 30000 },
+    { 30000, 30000 },
+};
+static int S5K3M3_7870_HIDDEN_FPS_RANGE_LIST[][2] = {
+    { 10000,  24000 },
+    { 30000,  60000 },
+    { 60000,  60000 },
+    { 60000, 120000 },
+    { 120000, 120000 },
+};
+
 static int PREVIEW_SIZE_LUT_S5K2P6[][11] = {
     { 0, 4608, 2624, 4608, 2624, 4608, 2592, 4608, 2592, 1920, 1080 },
     { 1, 4608, 3456, 4608, 3456, 4608, 3456, 4608, 3456, 1440, 1080 },
@@ -6909,12 +7016,52 @@ ExynosCamera3SensorS5K4H5YCBase::ExynosCamera3SensorS5K4H5YCBase(int cameraId) :
 
 ExynosCamera3SensorS5K3M3Base::ExynosCamera3SensorS5K3M3Base(int cameraId) : ExynosCamera3SensorInfoBase()
 {
-    ExynosSensorS5K3M3Base hal1;
-    copyHal1SensorTables(this, hal1);
     bool isBack = (cameraId == CAMERA_ID_BACK);
+    maxPreviewW = 1920; maxPreviewH = 1080;
+    maxPictureW = 4128; maxPictureH = 3096;
+    maxVideoW = 1920;   maxVideoH = 1080;
+    maxSensorW = 4144;  maxSensorH = 3106;
+    sensorMarginW = 16; sensorMarginH = 10;
+    maxThumbnailW = 512; maxThumbnailH = 384;
+    fNumberNum = 19; fNumberDen = 10;
+    focalLengthNum = 334; focalLengthDen = 100;
+    apertureNum = 185; apertureDen = 100;
+    horizontalViewAngle[SIZE_RATIO_16_9] = 61.9f;
+    horizontalViewAngle[SIZE_RATIO_4_3] = 61.9f;
+    horizontalViewAngle[SIZE_RATIO_1_1] = 46.6f;
+    horizontalViewAngle[SIZE_RATIO_3_2] = 62.9f;
+    horizontalViewAngle[SIZE_RATIO_5_4] = 58.9f;
+    horizontalViewAngle[SIZE_RATIO_5_3] = 62.9f;
+    horizontalViewAngle[SIZE_RATIO_11_9] = 57.9f;
+    verticalViewAngle = 73.8f;
+    previewSizeLutMax = sizeof(PREVIEW_SIZE_LUT_S5K3M3_7870) / (sizeof(int) * SIZE_OF_LUT);
+    pictureSizeLutMax = sizeof(PICTURE_SIZE_LUT_S5K3M3_7870) / (sizeof(int) * SIZE_OF_LUT);
+    videoSizeLutMax   = sizeof(VIDEO_SIZE_LUT_3L2) / (sizeof(int) * SIZE_OF_LUT);
+    previewSizeLut    = PREVIEW_SIZE_LUT_S5K3M3_7870;
+    pictureSizeLut    = PICTURE_SIZE_LUT_S5K3M3_7870;
+    videoSizeLut      = VIDEO_SIZE_LUT_3L2;
+    sizeTableSupport  = true;
+    rearPreviewListMax       = sizeof(S5K3M3_7870_PREVIEW_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+    rearPictureListMax       = sizeof(S5K3M3_7870_PREVIEW_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+    hiddenRearPreviewListMax = sizeof(S5K3M3_7870_HIDDEN_PREVIEW_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+    hiddenRearPictureListMax = sizeof(S5K3M3_7870_HIDDEN_PICTURE_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+    thumbnailListMax         = sizeof(S5K3M3_7870_THUMBNAIL_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+    rearVideoListMax         = sizeof(S5K3M3_7870_VIDEO_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+    hiddenRearVideoListMax   = sizeof(S5K3M3_7870_HIDDEN_VIDEO_LIST) / (sizeof(int) * SIZE_OF_RESOLUTION);
+    rearFPSListMax           = sizeof(S5K3M3_7870_FPS_RANGE_LIST) / (sizeof(int) * 2);
+    hiddenRearFPSListMax     = sizeof(S5K3M3_7870_HIDDEN_FPS_RANGE_LIST) / (sizeof(int) * 2);
+    rearPreviewList       = S5K3M3_7870_PREVIEW_LIST;
+    rearPictureList       = S5K3M3_7870_PREVIEW_LIST;
+    hiddenRearPreviewList = S5K3M3_7870_HIDDEN_PREVIEW_LIST;
+    hiddenRearPictureList = S5K3M3_7870_HIDDEN_PICTURE_LIST;
+    thumbnailList         = S5K3M3_7870_THUMBNAIL_LIST;
+    rearVideoList         = S5K3M3_7870_VIDEO_LIST;
+    hiddenRearVideoList   = S5K3M3_7870_HIDDEN_VIDEO_LIST;
+    rearFPSList           = S5K3M3_7870_FPS_RANGE_LIST;
+    hiddenRearFPSList     = S5K3M3_7870_HIDDEN_FPS_RANGE_LIST;
     initHal3CommonDefaults(this, isBack, isBack ? true : hasFrontFlashSysfs(), isBack);
     fNumber = 1.9f;
-    focalLength = 3.70f;
+    focalLength = 3.34f;
     sensorPhysicalSize[WIDTH] = 4.69f;
     sensorPhysicalSize[HEIGHT] = 3.52f;
 }

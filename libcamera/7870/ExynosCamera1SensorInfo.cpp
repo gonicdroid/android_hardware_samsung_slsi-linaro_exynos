@@ -22,7 +22,7 @@ struct ExynosSensorInfoBase *createExynosCamera1SensorInfo(int cameraId)
     case SENSOR_NAME_S5K4H5YC:
         return new ExynosSensorS5K4H5YCBase();
     case SENSOR_NAME_S5K3M3:
-        return new ExynosSensorS5K3M3Base();
+        return new ExynosSensorS5K3L2Base();
     case SENSOR_NAME_IMX219:
         return new ExynosSensorIMX219Base();
     case SENSOR_NAME_IMX258:
